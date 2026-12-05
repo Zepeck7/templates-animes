@@ -4,7 +4,7 @@
    brume fine, gouttes (reflet net, croissant lumineux en bas, ombre en haut) ; de temps en temps
    une goutte grossit, glisse lentement en avalant les petites, et laisse une trace claire qui se
    rembue. Le reflet des gouttes suit la souris (la lumière bouge, comme sur la canette 3D).
-   API : Mouille.wet(éléments)
+   API : Mouille.wet(éléments, { light, seed }) — light : surface claire (gouttes vues par leur ombre)
    ========================================================================== */
 window.Mouille = (() => {
   'use strict';
@@ -15,8 +15,33 @@ window.Mouille = (() => {
   const pills = [];
   let raf = 0, last = 0;
 
-  function drop(g, d) {
+  function drop(g, d, lt) {
     const { x, y, r } = d, a = d.a ?? 1;
+    if (lt) {   // surface claire : la goutte se voit par son ombre portée, son bord sombre et ses reflets
+      if (r > 1.4) {
+        g.fillStyle = `rgba(0,0,0,${.07 * a})`;
+        g.beginPath(); g.ellipse(x + r * .12, y + r * .38, r * 1.02, r * .9, 0, 0, TAU); g.fill();
+      }
+      const bl = g.createRadialGradient(x, y - r * .1, r * .1, x, y, r);
+      bl.addColorStop(0, `rgba(255,255,255,${.5 * a})`);
+      bl.addColorStop(.6, `rgba(225,228,232,${.28 * a})`);
+      bl.addColorStop(.86, `rgba(0,0,0,${.1 * a})`);
+      bl.addColorStop(1, `rgba(0,0,0,${.3 * a})`);
+      g.fillStyle = bl;
+      g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+      g.lineCap = 'round';
+      if (r > 1.6) {
+        g.strokeStyle = `rgba(0,0,0,${.26 * a})`;
+        g.lineWidth = r * .26;
+        g.beginPath(); g.arc(x, y, r * .82, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
+      }
+      g.strokeStyle = `rgba(255,255,255,${.95 * a})`;
+      g.lineWidth = Math.max(.5, r * .24);
+      g.beginPath(); g.arc(x, y, r * .66, Math.PI * .22, Math.PI * .78); g.stroke();
+      g.fillStyle = `rgba(255,255,255,${a})`;
+      g.beginPath(); g.arc(x + r * light.x, y + r * light.y, Math.max(.55, r * .24), 0, TAU); g.fill();
+      return;
+    }
     // corps : une lentille posée sur la surface sombre, un peu plus claire au centre, bord sombre
     const body = g.createRadialGradient(x, y + r * .2, r * .1, x, y, r);
     body.addColorStop(0, `rgba(255,255,255,${.16 * a})`);
@@ -38,15 +63,16 @@ window.Mouille = (() => {
     g.beginPath(); g.arc(x + r * light.x, y + r * light.y, Math.max(.5, r * .22), 0, TAU); g.fill();
   }
 
-  function mist(g, w, h, n, rnd, box) {
+  function mist(g, w, h, n, rnd, box, lt) {
     for (let i = 0; i < n; i++) {
       const x = box ? box.x + rnd() * box.w : rnd() * w, y = box ? box.y + rnd() * box.h : rnd() * h, r = .35 + rnd() * .55;
-      g.fillStyle = rnd() < .62 ? `rgba(255,255,255,${.07 + rnd() * .1})` : `rgba(0,0,0,${.08 + rnd() * .1})`;
+      g.fillStyle = lt ? (rnd() < .5 ? `rgba(255,255,255,${.3 + rnd() * .3})` : `rgba(0,0,0,${.05 + rnd() * .06})`)
+        : rnd() < .62 ? `rgba(255,255,255,${.07 + rnd() * .1})` : `rgba(0,0,0,${.08 + rnd() * .1})`;
       g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
     }
   }
 
-  function build(el, i) {
+  function build(el, i, lt) {
     const old = el.querySelector('canvas.wet');
     if (old) old.remove();
     const w = el.clientWidth, h = el.clientHeight, k = Math.min(devicePixelRatio || 1, 2);
@@ -60,10 +86,10 @@ window.Mouille = (() => {
     base.width = c.width; base.height = c.height;
     const gb = base.getContext('2d');
     gb.scale(k, k);
-    gb.fillStyle = 'rgba(255,255,255,.045)';                              // voile de buée
+    gb.fillStyle = lt ? 'rgba(255,255,255,.18)' : 'rgba(255,255,255,.045)';   // voile de buée
     gb.fillRect(0, 0, w, h);
     const rnd = rng(i + 7);
-    mist(gb, w, h, Math.round(w * h / 34), rnd);
+    mist(gb, w, h, Math.round(w * h / 34), rnd, null, lt);
     const drops = [];
     const free = (x, y, r) => drops.every(d => Math.hypot(d.x - x, d.y - y) > d.r + r + .7);   // deux gouttes qui se touchent fusionnent : jamais l'une sur l'autre
     const add = (n, r0, r1, bias) => {
@@ -89,7 +115,7 @@ window.Mouille = (() => {
       gb.fillStyle = hg; gb.beginPath(); gb.arc(d.x, d.y, d.r * 1.9, 0, TAU); gb.fill();
     });
     gb.restore();
-    const p = { el, c, g: c.getContext('2d'), base, gb, k, w, h, drops, rnd, run: null, next: 4 + rnd() * 8, heal: [] };
+    const p = { el, c, g: c.getContext('2d'), base, gb, k, w, h, drops, rnd, lt, run: null, next: 4 + rnd() * 8, heal: [] };
     paint(p);
     return p;
   }
@@ -100,8 +126,8 @@ window.Mouille = (() => {
     g.clearRect(0, 0, p.c.width, p.c.height);
     g.drawImage(p.base, 0, 0);
     g.setTransform(k, 0, 0, k, 0, 0);
-    p.drops.forEach(d => drop(g, d));
-    if (p.run) drop(g, p.run);
+    p.drops.forEach(d => drop(g, d, p.lt));
+    if (p.run) drop(g, p.run, p.lt);
   }
 
   function step(p, dt) {
@@ -143,7 +169,7 @@ window.Mouille = (() => {
     for (let i = p.heal.length - 1; i >= 0; i--) {
       const H = p.heal[i];
       H.t += dt;
-      if (p.rnd() < dt * 9) mist(p.gb, p.w, p.h, 1, p.rnd, { x: H.x, y: 0, w: H.w, h: p.h });
+      if (p.rnd() < dt * 9) mist(p.gb, p.w, p.h, 1, p.rnd, { x: H.x, y: 0, w: H.w, h: p.h }, p.lt);
       if (p.rnd() < dt * .5) p.drops.push({ x: H.x + p.rnd() * H.w, y: 2 + p.rnd() * (p.h - 4), r: .9 + p.rnd() * .8 });
       if (H.t > 16) p.heal.splice(i, 1);
     }
@@ -163,16 +189,19 @@ window.Mouille = (() => {
     });
   }
 
-  function wet(els) {
-    const list = Array.from(els || []);
+  let lit = false;
+  function wet(els, opt = {}) {
+    const list = Array.from(els || []), mine = [];
     const make = () => {
-      pills.length = 0;
-      list.forEach((el, i) => { const p = build(el, i); if (p) pills.push(p); });
+      mine.forEach(p => { const j = pills.indexOf(p); if (j >= 0) pills.splice(j, 1); });
+      mine.length = 0;
+      list.forEach((el, i) => { el.classList.add('is-wet'); const p = build(el, i + (opt.seed || 0), !!opt.light); if (p) { mine.push(p); pills.push(p); } });
     };
     make();
     let rt = 0;
     addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(make, 200); });
-    if (matchMedia('(hover: hover)').matches) {
+    if (!lit && matchMedia('(hover: hover)').matches) {
+      lit = true;
       addEventListener('mousemove', e => {   // la lumière vient d'en haut, du côté opposé à la souris
         light.tx = -.35 - (e.clientX / innerWidth - .5) * .3;
         light.ty = -.4 - (e.clientY / innerHeight - .5) * .2;

@@ -175,7 +175,11 @@
   ];
   let heroTl;
   function initHero() {
-    if (window.Mouille) Mouille.wet($$('.hero__tags li'));   // pastilles mouillées comme la canette
+    if (window.Mouille) {   // pastilles et boutons mouillés comme la canette
+      Mouille.wet($$('.hero__tags li'));
+      Mouille.wet($$('.hero__btns .btn--glass, #stickyAdd'), { seed: 20 });
+      Mouille.wet($$('.hero__btns .btn--line'), { seed: 40, light: true });
+    }
     const sprs = HERO.map(o => sprite(Object.assign(o, { intro: true })));
     sprs.forEach(o => gsap.set(o.inner, { opacity: 0, scale: 0 }));
     heroTl = gsap.timeline({ paused: true });
@@ -224,6 +228,56 @@
       defaults: { ease: 'none' },
       scrollTrigger: { id: 'pain', trigger: '#pain', start: 'top top', end: '+=380%', pin: true, scrub: 1, anticipatePin: 1 },
     });
+    const onUpd = [];
+    tl.eventCallback('onUpdate', () => { const p = tl.progress(); onUpd.forEach(f => f(p)); });
+    // les mots en avant : un trait de surligneur se tire sous eux quand ils arrivent, se retire quand ils partent
+    const ems = $$('.pain__line em');
+    gsap.set(ems, { '--mk': 0 });
+    const mkIn = (i, at) => tl.to(ems[i], { '--mk': 1, duration: .045, ease: 'power2.out' }, at);
+    const mkOut = (i, at) => tl.to(ems[i], { '--mk': 0, duration: .025, ease: 'power2.in' }, at);
+    mkIn(0, .075); mkOut(0, .185);
+    mkIn(1, .305); mkOut(1, .485);
+    mkIn(2, .605);
+    // l'heure en roulette : « 09 h. » tourne jusqu'à « 15 h. » quand la phrase est là (chaque chiffre est une bande)
+    const hrWord = lines[0].find(sp => sp.textContent.trim() === '15');
+    if (hrWord) {
+      const strip = () => `<span class="odo"><span class="odo__s">${Array.from({ length: 11 }, (_, i) => `<i class="odo__d">${i % 10}</i>`).join('')}</span></span>`;
+      hrWord.setAttribute('aria-label', '15');
+      hrWord.innerHTML = `<span class="odo-h" aria-hidden="true">${strip()}${strip()}</span>`;
+      const od = $$('.odo', hrWord), ods = od.map(o => $('.odo__s', o));
+      // largeur propre de chaque chiffre (en em) : la bande prend la largeur du chiffre affiché, « 15 » reste serré
+      let dw = [];
+      const measure = () => {
+        const fs = parseFloat(getComputedStyle(hrWord).fontSize), t = document.createElement('span');
+        t.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
+        hrWord.appendChild(t);
+        dw = Array.from({ length: 10 }, (_, d) => { t.textContent = String(d); return t.getBoundingClientRect().width / fs; });
+        t.remove();
+      };
+      const hr = { v: 9 };
+      const draw = () => {
+        if (!dw.length) measure();
+        const v = hr.v, u = v - 10 * Math.floor(v / 10);                     // unités : 9 → 0 → 5
+        const tens = Math.floor(v / 10) + Math.min(1, Math.max(0, u - 9));   // la dizaine bascule pendant que 9 passe à 0
+        [tens, v].forEach((pos, i) => {
+          const off = ((pos % 10) + 10) % 10, a = Math.floor(off), f = off - a;
+          ods[i].style.transform = `translate3d(0, ${(-off * .98).toFixed(4)}em, 0)`;
+          od[i].style.width = `${(dw[a % 10] + (dw[(a + 1) % 10] - dw[a % 10]) * f).toFixed(4)}em`;
+        });
+      };
+      addEventListener('resize', () => { dw = []; draw(); });
+      draw();
+      let hrOn = false, hrTw = null;
+      onUpd.push(p => {
+        const want = p > .07 && p < .2;
+        if (want === hrOn) return;
+        hrOn = want;
+        if (hrTw) hrTw.kill();
+        if (want && !reduceMotion) hrTw = gsap.to(hr, { v: 15, duration: 1.7, ease: 'power2.inOut', onUpdate: draw });
+        else { hr.v = want ? 15 : 9; draw(); }
+      });
+      if (document.fonts) document.fonts.ready.then(() => { dw = []; draw(); });
+    }
     const wIn = (w, at) => tl.fromTo(w, { yPercent: 115 }, { yPercent: 0, duration: .06, stagger: .01, ease: 'power3.out' }, at);
     const wOut = (w, at) => tl.to(w, { yPercent: -115, duration: .05, stagger: .007, ease: 'power3.in' }, at);
     wIn(lines[0], .02); wOut(lines[0], .19);
@@ -238,8 +292,8 @@
         return rs.map(r => ({ x: r.left + r.width / 2, floor, size: r.width, z: -1.25 * tops.indexOf(Math.round(r.top)) }));
       };
       let sState = 'off';
-      tl.eventCallback('onUpdate', () => {
-        const p = tl.progress(), want = p < .285 ? 'off' : p < .49 ? 'drop' : 'gone';
+      onUpd.push(p => {
+        const want = p < .285 ? 'off' : p < .49 ? 'drop' : 'gone';
         if (want === sState) return;
         // un saut (lien du menu, rechargement) traverse la section sans la montrer : rien ne tombe
         const st = ScrollTrigger.getById('pain'), y = lenis.scroll, here = st && y > st.start - 2 && y < st.end + 2;
@@ -987,7 +1041,7 @@
         g.filter = blur ? `blur(${blur}px)` : 'none';
         g.drawImage(src, 0, 0);
         g.filter = 'none';
-        if (dark) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(13,13,12,${dark})`; g.fillRect(0, 0, c.width, c.height); }
+        if (dark) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(255,255,255,${(dark * .7).toFixed(3)})`; g.fillRect(0, 0, c.width, c.height); }
         return c;
       };
       Roll.preRender = () => {
