@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LUMA — Zéro sucre. Zéro crash.</title>
+  <meta name="description" content="LUMA, la boisson pétillante à la caféine naturelle. Zéro sucre, 30 kcal, 3 goûts d'agrumes.">
+  <meta name="theme-color" content="#0d0d0c">
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=5">
+</head>
+<body>
+
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor" aria-hidden="true"><span class="cursor__ring"></span></div>
+  <div class="countdown" id="countdown" aria-hidden="true"></div>
+
+  <!-- LOADER -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader__word">
+      <span class="loader__ghost">LUMA</span>
+      <span class="loader__fill" id="loaderFill">LUMA</span>
+    </div>
+    <div class="loader__count"><span id="loaderNum">0</span>%</div>
+  </div>
+
+  <!-- Couches fixes : fruits derrière / canette 3D / fruits devant -->
+  <div class="fx fx--back" id="fxBack" aria-hidden="true"></div>
+  <canvas class="can3d" id="can3d" aria-hidden="true"></canvas>
+  <div class="fx fx--front" id="fxFront" aria-hidden="true"></div>
+
+  <!-- NAV -->
+  <header class="nav" id="nav">
+    <a href="#top" class="nav__logo" data-scroll>LUMA</a>
+    <nav class="nav__links">
+      <a href="#dedans" data-scroll>Dedans</a>
+      <a href="#gouts" data-scroll>Goûts</a>
+      <a href="#avis" data-scroll>Avis</a>
+    </nav>
+    <a href="#offre" class="btn btn--sm magnetic" data-scroll>Commander</a>
+  </header>
+
+  <!-- CTA flottant -->
+  <a href="#offre" class="sticky-cta" id="stickyCta" data-scroll>
+    <span class="sticky-cta__dot"></span>
+    <span>Pack découverte <b>−30 %</b></span>
+    <span class="sticky-cta__go">Commander →</span>
+  </a>
+
+  <!-- Badge mode reel -->
+  <button class="reel-hud" id="reelBtn" type="button"><span class="reel-hud__rec"></span>Mode reel <kbd>R</kbd></button>
+
+  <main>
+
+    <!-- 1. HERO -->
+    <section class="hero" id="top">
+      <div class="hero__glow"></div>
+      <h2 class="hero__word" aria-hidden="true"><span>L</span><span>U</span><span>M</span><span>A</span></h2>
+      <div class="hero__bottom">
+        <h1 class="hero__title"><span class="line"><span>Zéro sucre.</span></span><span class="line"><span>Zéro crash.</span></span></h1>
+        <div class="hero__cta">
+          <p class="hero__sub">L'énergie qui a du goût.</p>
+          <a href="#offre" class="btn magnetic" data-scroll>Je goûte <span class="btn__arrow">→</span></a>
+          <p class="stars"><span class="stars__icons">★★★★★</span> 4,9 · 12 400 avis</p>
+        </div>
+      </div>
+      <ul class="hero__tags">
+        <li>Caféine naturelle</li><li>30 kcal</li><li>Fabriqué en France</li>
+      </ul>
+    </section>
+
+    <!-- 2. LE PROBLÈME -->
+    <section class="pain" id="pain">
+      <div class="pain__stage">
+        <p class="pain__pop" aria-hidden="true"><span>PSCHHHT</span></p>
+        <p class="pain__line" data-line="0">Ton café te lâche à <em>15 h.</em></p>
+        <p class="pain__line" data-line="1">Ton energy drink&nbsp;? <em>13 sucres.</em></p>
+        <p class="pain__line" data-line="2">Il y avait <em>mieux.</em></p>
+        <div class="cubes" id="cubes" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- 3. DEDANS -->
+    <section class="inside" id="dedans">
+      <div class="inside__stage">
+        <h2 class="inside__title">Ce qu'il y a dedans.<br><span>Rien d'autre.</span></h2>
+        <div class="stat stat--l1"><b data-to="0">0</b><span class="stat__u">g</span><p>de sucre</p></div>
+        <div class="stat stat--l2"><b data-to="30">0</b><span class="stat__u">kcal</span><p>par canette</p></div>
+        <div class="stat stat--r1"><b data-to="80">0</b><span class="stat__u">mg</span><p>de caféine du thé vert</p></div>
+        <div class="stat stat--r2"><b data-to="4">0</b><span class="stat__u">h</span><p>de focus, sans nervosité</p></div>
+      </div>
+    </section>
+
+    <!-- 4. LA COURBE -->
+    <section class="curve" id="courbe">
+      <div class="curve__head">
+        <h2>Pas de pic.<br>Pas de <em>crash.</em></h2>
+      </div>
+      <div class="curve__chart">
+        <svg viewBox="0 0 1000 420" class="chart" id="chart" aria-label="Énergie dans le temps : energy drink contre LUMA">
+          <g class="chart__grid">
+            <line x1="0" y1="380" x2="1000" y2="380"/>
+            <text x="0" y="412">0 h</text><text x="240" y="412">1 h</text><text x="480" y="412">2 h</text><text x="720" y="412">3 h</text><text x="950" y="412">4 h</text>
+          </g>
+          <path class="chart__other" d="M0,330 C70,320 90,60 160,52 C230,46 250,300 330,350 C400,392 470,372 560,365 C700,356 850,362 1000,360"/>
+          <path class="chart__luma" d="M0,330 C80,322 120,170 220,160 C380,146 700,150 820,160 C900,168 950,230 1000,260"/>
+          <g class="chart__tag chart__tag--peak"><circle cx="160" cy="52" r="7"/><text x="180" y="44">Pic</text></g>
+          <g class="chart__tag chart__tag--crash"><circle cx="330" cy="350" r="7"/><text x="345" y="336">Crash</text></g>
+          <g class="chart__tag chart__tag--luma"><circle cx="560" cy="150" r="9"/><text x="560" y="118" text-anchor="middle">LUMA</text></g>
+        </svg>
+        <div class="chart__legend"><span class="lg lg--luma">LUMA</span><span class="lg lg--other">Energy drink classique</span></div>
+      </div>
+    </section>
+
+    <!-- BANDEAU -->
+    <section class="band" aria-hidden="true">
+      <div class="band__row band__row--b">
+        <div class="band__track"><span>Caféine naturelle</span><i>✦</i><span>30 kcal</span><i>✦</i><span>Fabriqué en France</span><i>✦</i></div>
+      </div>
+      <div class="band__row band__row--a">
+        <div class="band__track"><span>Zéro sucre</span><img src="img/yuzu-slice.webp" alt=""><span>Zéro crash</span><img src="img/pamplemousse-slice.webp" alt=""><span>100 % goût</span><img src="img/citron-slice.webp" alt=""></div>
+      </div>
+    </section>
+
+    <!-- 5. GOÛTS -->
+    <section class="flavors" id="gouts">
+      <div class="flavors__stage">
+        <div class="flavors__words" aria-hidden="true">
+          <span class="fword" data-f="0">YUZU</span>
+          <span class="fword" data-f="1">PAMPLEMOUSSE</span>
+          <span class="fword" data-f="2">CITRON VERT</span>
+        </div>
+        <div class="flavors__info">
+          <p class="flavors__count"><span id="fNum">01</span> / 03</p>
+          <div class="flavors__desc">
+            <p data-f="0">Acide. Vif. <b>Électrique.</b></p>
+            <p data-f="1">Rose. Juteux. <b>Addictif.</b></p>
+            <p data-f="2">Frais. Net. <b>Tranchant.</b></p>
+          </div>
+        </div>
+        <div class="flavors__dots"><i></i><i></i><i></i></div>
+      </div>
+    </section>
+
+    <!-- 6. AVIS -->
+    <section class="proof" id="avis">
+      <div class="proof__head">
+        <p class="proof__big"><span id="proofNum">0</span></p>
+        <p class="proof__label">personnes ont lâché le soda.</p>
+        <p class="stars stars--lg"><span class="stars__icons">★★★★★</span> 4,9 / 5</p>
+      </div>
+      <div class="marquee" data-dir="-1">
+        <div class="marquee__track">
+          <figure class="review"><span class="review__stars">★★★★★</span><blockquote>« J'ai lâché le coca en une semaine. »</blockquote><figcaption>Inès · Yuzu</figcaption></figure>
+          <figure class="review"><span class="review__stars">★★★★★</span><blockquote>« Mon coup de mou de 15 h&nbsp;? Disparu. »</blockquote><figcaption>Hugo · Citron vert</figcaption></figure>
+          <figure class="review"><span class="review__stars">★★★★★</span><blockquote>« Le pamplemousse devrait être interdit. »</blockquote><figcaption>Yanis · Pamplemousse</figcaption></figure>
+          <figure class="review"><span class="review__stars">★★★★★</span><blockquote>« Enfin un truc qui ne fait pas trembler. »</blockquote><figcaption>Camille · Yuzu</figcaption></figure>
+        </div>
+      </div>
+      <div class="marquee" data-dir="1">
+        <div class="marquee__track">
+          <figure class="review"><span class="review__stars">★★★★★</span><blockquote>« Zéro sucre et ça ne se sent pas. »</blockquote><figcaption>Sarah · Pamplemousse</figcaption></figure>
+          <figure class="review"><span class="review__stars">★★★★★</span><blockquote>« J'en commande pour tout le bureau. »</blockquote><figcaption>Thomas · Yuzu</figcaption></figure>
+          <figure class="review"><span class="review__stars">★★★★★</span><blockquote>« Meilleur que mon café. Sérieux. »</blockquote><figcaption>Léa · Citron vert</figcaption></figure>
+          <figure class="review"><span class="review__stars">★★★★★</span><blockquote>« La canette est trop belle pour la jeter. »</blockquote><figcaption>Nora · Yuzu</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. OFFRE -->
+    <section class="offer" id="offre">
+      <div class="offer__space" aria-hidden="true"></div>
+      <div class="offer__card">
+        <p class="offer__kicker">Offre de lancement</p>
+        <h2 class="offer__title">Pack découverte</h2>
+        <p class="offer__what">12 canettes · 3 goûts</p>
+        <div class="offer__price">
+          <span class="offer__now">24,90&nbsp;€</span>
+          <s class="offer__was">35,88&nbsp;€</s>
+          <span class="offer__badge">−30 %</span>
+        </div>
+        <p class="offer__unit">Soit 2,07 € la canette.</p>
+        <div class="offer__chips" role="group" aria-label="Choisir le goût de la canette">
+          <button class="chip is-on" data-f="0" type="button" aria-label="Yuzu"></button>
+          <button class="chip" data-f="1" type="button" aria-label="Pamplemousse"></button>
+          <button class="chip" data-f="2" type="button" aria-label="Citron vert"></button>
+        </div>
+        <a href="#offre" class="btn btn--xl magnetic" id="buyBtn">Je goûte LUMA <span class="btn__arrow">→</span></a>
+        <ul class="offer__trust">
+          <li>Livraison offerte</li>
+          <li>Satisfait ou remboursé 30 jours</li>
+          <li>Sans abonnement</li>
+        </ul>
+        <div class="stock">
+          <div class="stock__bar"><i id="stockBar"></i></div>
+          <p class="stock__txt">Lot de décembre&nbsp;: <b>87 % parti</b> · <span id="shipTxt">expédié aujourd'hui</span></p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p class="footer__word" aria-hidden="true">LUMA</p>
+    <div class="footer__row">
+      <span>© 2026 LUMA · Projet de démonstration</span>
+      <span>Boisson fictive · Illustrations générées par IA</span>
+      <a href="#top" data-scroll>Remonter ↑</a>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+  <script src="js/can3d.js?v=5"></script>
+  <script src="js/main.js?v=5"></script>
+</body>
+</html>

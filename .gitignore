@@ -1,0 +1,18 @@
+# secrets : ne jamais publier
+.env
+.env.*
+
+# fichiers de travail (sources IA, réglages locaux)
+ai-work/
+.claude/
+
+# pas encore publié (reste sur le PC)
+oree-template/
+
+# système / éditeurs
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+node_modules/
