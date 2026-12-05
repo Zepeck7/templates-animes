@@ -311,7 +311,7 @@
     gsap.to(prog, {
       v: 1, ease: 'none',
       scrollTrigger: M
-        ? { id: 'curve', trigger: '.curve__card', start: 'top 78%', end: 'bottom 72%', scrub: .6 }
+        ? { id: 'curve', trigger: '.curve__card', start: 'top 72%', end: 'top 20%', scrub: .6 }
         : { id: 'curve', trigger: '.curve', start: 'top top', end: '+=110%', pin: true, scrub: .6, anticipatePin: 1 },
       onUpdate: () => { reveal = X0 + (X1 - X0) * clamp((prog.v - (M ? 0 : .06)) / (M ? 1 : .84), 0, 1); draw(); },
     });
