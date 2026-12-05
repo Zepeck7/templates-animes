@@ -46,7 +46,7 @@ img { display: block; max-width: 100%; }
 svg { flex: none; }
 em { font-style: normal; color: inherit; }
 /* un mot mis en avant = un trait de surligneur à la couleur du goût, tiré de gauche à droite (--mk de 0 à 1) */
-.pain__line em, .curve__copy h2 em {
+.pain__line em {
   background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 78% / calc(var(--mk, 1) * 100%) .42em;
   -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 .06em; margin: 0 -.06em; transition: background-color .6s;
 }
@@ -343,78 +343,11 @@ em { font-style: normal; color: inherit; }
 /* ==========================================================================
    4. LA COURBE
    ========================================================================== */
-.curve { position: relative; min-height: 100vh; display: flex; align-items: center; padding: 120px var(--pad) 50px; }
-.curve__wrap { width: 100%; display: grid; grid-template-columns: minmax(300px, .78fr) 1.22fr; gap: 5vw; align-items: center; }
-.curve__kicker { font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.curve__copy h2 { margin-top: .8rem; font-family: var(--display); font-weight: 600; font-size: clamp(2.6rem, 5vw, 5.6rem); line-height: .95; letter-spacing: -.045em; }
-.curve__copy h2 em { font-style: normal; }
-.curve__txt { margin-top: 1.4rem; max-width: 30rem; font-size: 1.02rem; line-height: 1.6; color: var(--muted); }
-.curve__stats { list-style: none; display: flex; gap: 2.2rem; margin-top: 2.2rem; }
-.curve__stats b { display: block; font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spacing: -.04em; }
-.curve__stats span { font-size: .82rem; color: var(--muted); }
-.curve__card { --muted: var(--muted-dark); color: var(--cream); padding: 22px 24px 18px; border-radius: 28px; background: linear-gradient(180deg, #1c1c1a, #111110); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), inset 0 0 0 1px rgba(255, 255, 255, .07), 0 40px 80px -40px rgba(0, 0, 0, .55); }
-.curve__cardhead { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; font-size: .9rem; font-weight: 600; }
-.chart__legend { display: flex; gap: 1.2rem; font-size: .8rem; font-weight: 500; color: var(--muted); }
-.lg::before { content: ''; display: inline-block; width: 18px; height: 3px; border-radius: 3px; margin-right: .5rem; vertical-align: middle; }
-.lg--luma::before { background: var(--accent); }
-.lg--other::before { background: rgba(243, 239, 230, .4); }
-.chart__box { position: relative; margin-top: 10px; }
-.chart { display: block; width: 100%; height: auto; overflow: visible; color: var(--accent); }
-.chart__grid line { stroke: rgba(243, 239, 230, .07); stroke-width: 1; stroke-dasharray: 3 6; }
-.chart__grid .chart__base { stroke: rgba(243, 239, 230, .16); stroke-dasharray: none; }
-.chart__grid text { fill: var(--muted); font: 500 12px var(--body); }
-.chart__area { fill: url(#chartFill); }
-.chart__other { fill: none; stroke: rgba(243, 239, 230, .38); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1 7; }
-.chart__luma { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
-.chart__tag { opacity: 0; transition: opacity .35s; }
-.chart__tag.is-on { opacity: 1; }
-.chart__tag circle { fill: var(--ink); stroke: rgba(243, 239, 230, .55); stroke-width: 2; }
-.chart__tag text { fill: rgba(243, 239, 230, .7); font: 600 12px var(--body); }
-.chart__cursor { stroke: rgba(243, 239, 230, .28); stroke-width: 1; stroke-dasharray: 2 4; }
-.chart__dot--luma { fill: var(--accent); stroke: var(--ink); stroke-width: 3; }
-.chart__dot--other { fill: var(--ink); stroke: rgba(243, 239, 230, .7); stroke-width: 2; }
-.chart__tip { position: absolute; top: 0; left: 0; display: flex; flex-direction: column; gap: .2rem; min-width: 128px; padding: .6rem .75rem; border-radius: 14px; background: rgba(20, 20, 18, .92); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), 0 14px 30px -12px rgba(0, 0, 0, .7); font-size: .76rem; color: var(--muted); pointer-events: none; will-change: transform; }
-.chart__tip b { color: var(--cream); font-size: .8rem; font-variant-numeric: tabular-nums; }
-.chart__tip span { display: flex; align-items: center; gap: .4rem; }
-.chart__tip em { margin-left: auto; padding-left: .8rem; font-style: normal; font-weight: 700; color: var(--cream); font-variant-numeric: tabular-nums; }
-.chart__tip i { width: 8px; height: 8px; border-radius: 50%; }
 /* canettes-fusées : canvas posé sur le graphique (sprites de la vraie canette 3D) */
-.chart__cans { position: absolute; left: 0; top: 0; pointer-events: none; }
-.chart__box.has-cans .chart__dot { display: none; }
-.chart__tip { z-index: 2; }
 /* l'heure en roulette */
-.chart__tip #tipT { display: flex; align-items: center; height: 1.25em; line-height: 1.25em; }
-.chart__tip .odo { display: inline-block; height: 1.25em; overflow: hidden; }
-.chart__tip .odo__s { display: block; will-change: transform; }
-.chart__tip .odo__d { display: block; width: auto; height: 1.25em; border-radius: 0; font-style: normal; text-align: center; }
-.chart__tip .odo__h { display: inline; margin: 0 .3em 0 .22em; }
 /* « Pas de pic. » / « Pas de crash. » : lettres une à une */
-.curve__copy h2 .kl { display: block; position: relative; }
-.curve__copy h2 .ch { display: inline-block; transform-origin: 50% 100%; }
-.curve__copy h2 .ch--sp { white-space: pre; width: .24em; }
 /* le fil qui retient chaque lettre de « Pas de pic. » à sa ligne */
-.curve__copy h2 .kl--pic .ch { position: relative; }
-.curve__copy h2 .kl--pic .ch:not(.ch--sp)::after {
-  content: ''; position: absolute; left: 50%; top: calc(100% - .13em); width: 2px; margin-left: -1px; border-radius: 1px;
-  height: var(--rise, 0px); opacity: var(--tie, 0); background: linear-gradient(var(--accent), rgba(228, 239, 61, .2));
-}
-.kl__cube {
-  position: absolute; left: 0; bottom: .1em; width: .28em; height: .28em; border-radius: .05em; opacity: 0; pointer-events: none;
-  background: radial-gradient(circle at 28% 26%, rgba(255, 255, 255, .95) 0 9%, transparent 10%), linear-gradient(145deg, #fff 0%, #ece8de 50%, #bdb7a8 100%);
-  box-shadow: inset -.025em -.03em .04em rgba(0, 0, 0, .25), inset .02em .02em .03em rgba(255, 255, 255, .9), 0 0 0 .012em rgba(13, 13, 12, .18), 0 .05em .1em rgba(0, 0, 0, .3);
-}
 /* les chiffres : 4 h se remplit de jus, 0 g flotte, le coup de barre rebondit sur le 0 */
-.curve__stats b { position: relative; }
-.curve__stats b span { font-size: inherit; color: inherit; }
-.curve__stats .st-ch { display: inline-block; transform-origin: 50% 100%; }
-.curve__stats .st-sp { white-space: pre; width: .24em; }
-.curve__stats b.st-fill {   /* le jus monte dans « 4 h » ; sa surface reste plate (stable) */
-  background: linear-gradient(0deg, var(--accent-deep) calc(var(--f, 0%) - 2.5%), var(--accent) calc(var(--f, 0%) - 2.5%), var(--accent) var(--f, 0%), var(--ink) var(--f, 0%));
-  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-}
-.curve__stats .st-bar { position: absolute; left: .04em; top: .27em; width: .6em; height: .1em; border-radius: .05em; background: rgba(13, 13, 12, .55); opacity: 0; pointer-events: none; }
-.tip--luma { background: var(--accent); }
-.tip--other { background: rgba(243, 239, 230, .5); }
 
 /* ==========================================================================
    BANDEAU
@@ -851,15 +784,6 @@ em { font-style: normal; color: inherit; }
   .stat--l2 { top: auto; bottom: 8vh; }
   .stat--r1 { top: auto; bottom: 26vh; }
   .stat--r2 { top: auto; bottom: 8vh; }
-  .curve { display: block; min-height: 0; padding: 16vh var(--pad) 12vh; }
-  .curve__wrap { grid-template-columns: 1fr; gap: 6vh; }
-  .curve__stats { gap: 1.4rem; }
-  .curve__stats b { font-size: 1.6rem; }
-  .curve__card { margin: 0 -8px; padding: 16px 14px 12px; border-radius: 22px; }
-  .chart__grid text { font-size: 22px; }
-  .chart__tag text { font-size: 22px; }
-  .chart__luma { stroke-width: 6; }
-  .chart__other { stroke-width: 4; }
   .flavors__info { bottom: 12vh; }
   .flavors__dots { bottom: 6vh; left: var(--pad); right: auto; }
   .roll { margin-top: 4vh; }
