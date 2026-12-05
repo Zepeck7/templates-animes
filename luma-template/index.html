@@ -3,25 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LUMA — Zéro sucre. Zéro crash.</title>
-  <meta name="description" content="LUMA, la boisson pétillante à la caféine naturelle. Zéro sucre, 30 kcal, 3 goûts d'agrumes.">
+  <title>Yuzu — Boisson énergisante pétillante zéro sucre</title>
+  <meta name="description" content="Boisson énergisante pétillante au yuzu. Zéro sucre, 30 kcal, caféine naturelle du thé vert. Livraison offerte dès 30 €.">
   <meta name="theme-color" content="#0d0d0c">
   <link rel="preconnect" href="https://api.fontshare.com">
   <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
   <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=8">
 </head>
 <body>
 
-  <div class="grain" aria-hidden="true"></div>
-  <div class="cursor" aria-hidden="true"><span class="cursor__ring"></span></div>
+  <!-- Icônes (sprite SVG) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.6-3.8 4.4-5.6 7.5-5.6s5.9 1.8 7.5 5.6"/></symbol>
+      <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.2 8h13.6l-1 12.5H6.2L5.2 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2.5 6.5h11v9.5h-11zM13.5 10h4.2l3 3.2V16h-7.2"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></symbol>
+      <symbol id="i-return" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4.5 3.8v4h4"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19 13 11"/></symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/></symbol>
+    </defs>
+  </svg>
+
   <div class="countdown" id="countdown" aria-hidden="true"></div>
 
   <!-- LOADER -->
   <div class="loader" id="loader" aria-hidden="true">
     <div class="loader__word">
-      <span class="loader__ghost">LUMA</span>
-      <span class="loader__fill" id="loaderFill">LUMA</span>
+      <span class="loader__ghost">yuzu</span>
+      <span class="loader__fill" id="loaderFill">yuzu</span>
     </div>
     <div class="loader__count"><span id="loaderNum">0</span>%</div>
   </div>
@@ -31,23 +49,48 @@
   <canvas class="can3d" id="can3d" aria-hidden="true"></canvas>
   <div class="fx fx--front" id="fxFront" aria-hidden="true"></div>
 
-  <!-- NAV -->
-  <header class="nav" id="nav">
-    <a href="#top" class="nav__logo" data-scroll>LUMA</a>
-    <nav class="nav__links">
-      <a href="#dedans" data-scroll>Dedans</a>
+  <!-- EN-TÊTE BOUTIQUE -->
+  <header class="site-header" id="nav">
+    <div class="announce">
+      <div class="announce__track">
+        <p>Livraison offerte dès 30 €</p>
+        <p>Commandé avant 17 h, expédié le jour même</p>
+        <p>Satisfait ou remboursé pendant 30 jours</p>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="icon-btn nav__burger" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
+      <nav class="nav__links" aria-label="Navigation principale">
+        <a href="#offre" data-scroll>Boutique</a>
+        <a href="#gouts" data-scroll>Goûts</a>
+        <a href="#dedans" data-scroll>Ingrédients</a>
+      </nav>
+      <a href="#top" class="nav__logo" data-scroll aria-label="Accueil">yuzu<i></i></a>
+      <div class="nav__right">
+        <nav class="nav__links" aria-label="Aide">
+          <a href="#avis" data-scroll>Avis</a>
+          <a href="#faq" data-scroll>FAQ</a>
+        </nav>
+        <button class="icon-btn nav__hide-sm" type="button" aria-label="Rechercher"><svg><use href="#i-search"/></svg></button>
+        <button class="icon-btn nav__hide-sm" type="button" aria-label="Mon compte"><svg><use href="#i-user"/></svg></button>
+        <button class="icon-btn cart-btn" id="cartBtn" type="button" aria-label="Panier"><svg><use href="#i-bag"/></svg><span class="cart-btn__n" id="cartCount">0</span></button>
+      </div>
+    </div>
+    <div class="menu" id="menu">
+      <a href="#offre" data-scroll>Boutique</a>
       <a href="#gouts" data-scroll>Goûts</a>
+      <a href="#dedans" data-scroll>Ingrédients</a>
       <a href="#avis" data-scroll>Avis</a>
-    </nav>
-    <a href="#offre" class="btn btn--sm magnetic" data-scroll>Commander</a>
+      <a href="#faq" data-scroll>FAQ</a>
+    </div>
   </header>
 
-  <!-- CTA flottant -->
-  <a href="#offre" class="sticky-cta" id="stickyCta" data-scroll>
+  <!-- Barre d'achat flottante -->
+  <div class="sticky-cta" id="stickyCta">
     <span class="sticky-cta__dot"></span>
-    <span>Pack découverte <b>−30 %</b></span>
-    <span class="sticky-cta__go">Commander →</span>
-  </a>
+    <span class="sticky-cta__txt"><b>Pack découverte</b><span id="stickyInfo">12 canettes · 24,90 €</span></span>
+    <button class="btn btn--glass btn--sm" id="stickyAdd" type="button">Ajouter au panier</button>
+  </div>
 
   <!-- Badge mode reel -->
   <button class="reel-hud" id="reelBtn" type="button"><span class="reel-hud__rec"></span>Mode reel <kbd>R</kbd></button>
@@ -57,17 +100,25 @@
     <!-- 1. HERO -->
     <section class="hero" id="top">
       <div class="hero__glow"></div>
-      <h2 class="hero__word" aria-hidden="true"><span>L</span><span>U</span><span>M</span><span>A</span></h2>
+      <h2 class="hero__word" aria-hidden="true"><span>Y</span><span>U</span><span>Z</span><span>U</span></h2>
       <div class="hero__bottom">
-        <h1 class="hero__title"><span class="line"><span>Zéro sucre.</span></span><span class="line"><span>Zéro crash.</span></span></h1>
+        <div class="hero__left">
+          <p class="hero__rating"><span class="stars__icons">★★★★★</span><b>4,8</b> · 2 318 avis vérifiés</p>
+          <h1 class="hero__title"><span class="line"><span>Zéro sucre.</span></span><span class="line"><span>Zéro crash.</span></span></h1>
+        </div>
         <div class="hero__cta">
-          <p class="hero__sub">L'énergie qui a du goût.</p>
-          <a href="#offre" class="btn magnetic" data-scroll>Je goûte <span class="btn__arrow">→</span></a>
-          <p class="stars"><span class="stars__icons">★★★★★</span> 4,9 · 12 400 avis</p>
+          <p class="hero__sub">Boisson énergisante pétillante au yuzu.<br>Caféine naturelle du thé vert, 30 kcal.</p>
+          <div class="hero__btns">
+            <a href="#offre" class="btn btn--glass" data-scroll>Acheter maintenant <svg class="btn__ico"><use href="#i-arrow"/></svg></a>
+            <a href="#gouts" class="btn btn--line" data-scroll>Les 3 goûts</a>
+          </div>
+          <p class="hero__from">À partir de 1,87 € la canette</p>
         </div>
       </div>
       <ul class="hero__tags">
-        <li>Caféine naturelle</li><li>30 kcal</li><li>Fabriqué en France</li>
+        <li><svg><use href="#i-leaf"/></svg>Caféine naturelle</li>
+        <li><svg><use href="#i-check"/></svg>0 g de sucre</li>
+        <li><svg><use href="#i-flag"/></svg>Fabriqué en France</li>
       </ul>
     </section>
 
@@ -99,7 +150,7 @@
         <h2>Pas de pic.<br>Pas de <em>crash.</em></h2>
       </div>
       <div class="curve__chart">
-        <svg viewBox="0 0 1000 420" class="chart" id="chart" aria-label="Énergie dans le temps : energy drink contre LUMA">
+        <svg viewBox="0 0 1000 420" class="chart" id="chart" aria-label="Énergie dans le temps : energy drink classique contre Yuzu">
           <g class="chart__grid">
             <line x1="0" y1="380" x2="1000" y2="380"/>
             <text x="0" y="412">0 h</text><text x="240" y="412">1 h</text><text x="480" y="412">2 h</text><text x="720" y="412">3 h</text><text x="950" y="412">4 h</text>
@@ -108,9 +159,9 @@
           <path class="chart__luma" d="M0,330 C80,322 120,170 220,160 C380,146 700,150 820,160 C900,168 950,230 1000,260"/>
           <g class="chart__tag chart__tag--peak"><circle cx="160" cy="52" r="7"/><text x="180" y="44">Pic</text></g>
           <g class="chart__tag chart__tag--crash"><circle cx="330" cy="350" r="7"/><text x="345" y="336">Crash</text></g>
-          <g class="chart__tag chart__tag--luma"><circle cx="560" cy="150" r="9"/><text x="560" y="118" text-anchor="middle">LUMA</text></g>
+          <g class="chart__tag chart__tag--luma"><circle cx="560" cy="150" r="9"/><text x="560" y="118" text-anchor="middle">Yuzu</text></g>
         </svg>
-        <div class="chart__legend"><span class="lg lg--luma">LUMA</span><span class="lg lg--other">Energy drink classique</span></div>
+        <div class="chart__legend"><span class="lg lg--luma">Yuzu</span><span class="lg lg--other">Energy drink classique</span></div>
       </div>
     </section>
 
@@ -149,73 +200,214 @@
       <div class="proof__head">
         <p class="proof__big"><span id="proofNum">0</span></p>
         <p class="proof__label">personnes ont lâché le soda.</p>
-        <p class="stars stars--lg"><span class="stars__icons">★★★★★</span> 4,9 / 5</p>
       </div>
-      <div class="marquee" data-dir="-1">
-        <div class="marquee__track">
-          <figure class="review"><span class="review__stars">★★★★★</span><blockquote>« J'ai lâché le coca en une semaine. »</blockquote><figcaption>Inès · Yuzu</figcaption></figure>
-          <figure class="review"><span class="review__stars">★★★★★</span><blockquote>« Mon coup de mou de 15 h&nbsp;? Disparu. »</blockquote><figcaption>Hugo · Citron vert</figcaption></figure>
-          <figure class="review"><span class="review__stars">★★★★★</span><blockquote>« Le pamplemousse devrait être interdit. »</blockquote><figcaption>Yanis · Pamplemousse</figcaption></figure>
-          <figure class="review"><span class="review__stars">★★★★★</span><blockquote>« Enfin un truc qui ne fait pas trembler. »</blockquote><figcaption>Camille · Yuzu</figcaption></figure>
-        </div>
-      </div>
-      <div class="marquee" data-dir="1">
-        <div class="marquee__track">
-          <figure class="review"><span class="review__stars">★★★★★</span><blockquote>« Zéro sucre et ça ne se sent pas. »</blockquote><figcaption>Sarah · Pamplemousse</figcaption></figure>
-          <figure class="review"><span class="review__stars">★★★★★</span><blockquote>« J'en commande pour tout le bureau. »</blockquote><figcaption>Thomas · Yuzu</figcaption></figure>
-          <figure class="review"><span class="review__stars">★★★★★</span><blockquote>« Meilleur que mon café. Sérieux. »</blockquote><figcaption>Léa · Citron vert</figcaption></figure>
-          <figure class="review"><span class="review__stars">★★★★★</span><blockquote>« La canette est trop belle pour la jeter. »</blockquote><figcaption>Nora · Yuzu</figcaption></figure>
+      <!-- widget d'avis (contenu de démonstration : à remplacer par les vrais avis du client, ex. Judge.me) -->
+      <div class="rv">
+        <aside class="rv__sum">
+          <p class="rv__kicker">Avis clients</p>
+          <p class="rv__note"><b>4,8</b><span>/ 5</span></p>
+          <p class="rv__stars" style="--p:96%" aria-label="4,8 sur 5">★★★★★</p>
+          <p class="rv__count">Basé sur 2 318 avis vérifiés</p>
+          <ul class="rv__dist">
+            <li><span>5 ★</span><i style="--w:86%"></i><em>1 994</em></li>
+            <li><span>4 ★</span><i style="--w:9%"></i><em>209</em></li>
+            <li><span>3 ★</span><i style="--w:3%"></i><em>70</em></li>
+            <li><span>2 ★</span><i style="--w:1%"></i><em>23</em></li>
+            <li><span>1 ★</span><i style="--w:1%"></i><em>22</em></li>
+          </ul>
+          <button class="btn btn--line rv__write" type="button">Écrire un avis</button>
+        </aside>
+        <div class="rv__main">
+          <div class="rv__bar">
+            <div class="rv__filters" role="tablist" aria-label="Filtrer les avis">
+              <button class="rv__chip is-on" type="button" data-rf="all">Tous</button>
+              <button class="rv__chip" type="button" data-rf="0">Yuzu</button>
+              <button class="rv__chip" type="button" data-rf="1">Pamplemousse</button>
+              <button class="rv__chip" type="button" data-rf="2">Citron vert</button>
+            </div>
+            <p class="rv__sort">Trier : <b>Les plus récents</b></p>
+          </div>
+          <div class="rv__grid" id="rvGrid"></div>
+          <button class="btn btn--line rv__more" id="rvMore" type="button">Voir plus d'avis</button>
         </div>
       </div>
     </section>
 
-    <!-- 7. OFFRE -->
+    <!-- 7. BOUTIQUE : fiche produit -->
     <section class="offer" id="offre">
-      <div class="offer__space" aria-hidden="true"></div>
-      <div class="offer__card">
-        <p class="offer__kicker">Offre de lancement</p>
-        <h2 class="offer__title">Pack découverte</h2>
-        <p class="offer__what">12 canettes · 3 goûts</p>
-        <div class="offer__price">
-          <span class="offer__now">24,90&nbsp;€</span>
-          <s class="offer__was">35,88&nbsp;€</s>
-          <span class="offer__badge">−30 %</span>
+      <div class="offer__space" aria-hidden="true">
+        <span class="offer__sticker">Best-seller</span>
+      </div>
+      <div class="pdp" id="pdp">
+        <p class="pdp__crumbs"><a href="#top" data-scroll>Accueil</a><span>/</span>Boutique<span>/</span>Packs</p>
+        <p class="pdp__rating"><span class="stars__icons">★★★★★</span><b>4,8</b><a href="#avis" data-scroll>2 318 avis</a></p>
+        <h2 class="pdp__title">Pack découverte</h2>
+        <p class="pdp__sub">Boisson énergisante pétillante · zéro sucre · canettes de 330 ml</p>
+        <div class="pdp__price">
+          <span class="pdp__now" id="pdpNow">24,90&nbsp;€</span>
+          <s class="pdp__was" id="pdpWas">35,88&nbsp;€</s>
+          <span class="pdp__save" id="pdpSave">−31 %</span>
         </div>
-        <p class="offer__unit">Soit 2,07 € la canette.</p>
-        <div class="offer__chips" role="group" aria-label="Choisir le goût de la canette">
-          <button class="chip is-on" data-f="0" type="button" aria-label="Yuzu"></button>
-          <button class="chip" data-f="1" type="button" aria-label="Pamplemousse"></button>
-          <button class="chip" data-f="2" type="button" aria-label="Citron vert"></button>
+        <p class="pdp__unit" id="pdpUnit">Soit 2,07 € la canette · TVA incluse</p>
+
+        <div class="opt">
+          <p class="opt__label">Goût : <b id="flavorName">Yuzu</b></p>
+          <div class="swatches" role="radiogroup" aria-label="Goût">
+            <button class="swatch is-on" data-f="0" type="button" role="radio" aria-checked="true"><i></i>Yuzu</button>
+            <button class="swatch" data-f="1" type="button" role="radio" aria-checked="false"><i></i>Pamplemousse</button>
+            <button class="swatch" data-f="2" type="button" role="radio" aria-checked="false"><i></i>Citron vert</button>
+          </div>
         </div>
-        <a href="#offre" class="btn btn--xl magnetic" id="buyBtn">Je goûte LUMA <span class="btn__arrow">→</span></a>
-        <ul class="offer__trust">
-          <li>Livraison offerte</li>
-          <li>Satisfait ou remboursé 30 jours</li>
-          <li>Sans abonnement</li>
+
+        <div class="opt">
+          <p class="opt__label">Format</p>
+          <div class="packs" role="radiogroup" aria-label="Format">
+            <button class="pack" data-pack="0" type="button" role="radio" aria-checked="false"><b>6</b><span>canettes</span><em>14,90 €</em></button>
+            <button class="pack is-on" data-pack="1" type="button" role="radio" aria-checked="true"><span class="pack__tag">Le plus choisi</span><b>12</b><span>canettes</span><em>24,90 €</em></button>
+            <button class="pack" data-pack="2" type="button" role="radio" aria-checked="false"><span class="pack__tag pack__tag--alt">Meilleur prix</span><b>24</b><span>canettes</span><em>44,90 €</em></button>
+          </div>
+        </div>
+
+        <div class="opt plans" role="radiogroup" aria-label="Type d'achat">
+          <button class="plan is-on" data-plan="0" type="button" role="radio" aria-checked="true">
+            <span class="plan__radio"></span><span class="plan__txt"><b>Achat unique</b></span><span class="plan__price" id="planOnce">24,90 €</span>
+          </button>
+          <button class="plan" data-plan="1" type="button" role="radio" aria-checked="false">
+            <span class="plan__radio"></span><span class="plan__txt"><b>Abonnement <span class="plan__off">−15 %</span></b><small>Livré toutes les 4 semaines · sans engagement</small></span><span class="plan__price" id="planSub">21,17 €</span>
+          </button>
+        </div>
+
+        <div class="pdp__buy">
+          <div class="qty" aria-label="Quantité">
+            <button type="button" data-q="-1" aria-label="Retirer un"><svg><use href="#i-minus"/></svg></button>
+            <span id="qty">1</span>
+            <button type="button" data-q="1" aria-label="Ajouter un"><svg><use href="#i-plus"/></svg></button>
+          </div>
+          <button class="btn btn--buy" id="buyBtn" type="button">Ajouter au panier<span class="btn__sep"></span><span id="buyPrice">24,90 €</span></button>
+        </div>
+        <p class="pdp__ship"><svg><use href="#i-truck"/></svg><span>Commandé avant 17 h&nbsp;: <b id="shipTxt">expédié aujourd'hui</b></span></p>
+
+        <ul class="pdp__trust">
+          <li><svg><use href="#i-truck"/></svg><span><b>Livraison offerte</b>dès 30 € d'achat</span></li>
+          <li><svg><use href="#i-return"/></svg><span><b>30 jours</b>satisfait ou remboursé</span></li>
+          <li><svg><use href="#i-lock"/></svg><span><b>Paiement sécurisé</b>en 3× sans frais</span></li>
         </ul>
-        <div class="stock">
-          <div class="stock__bar"><i id="stockBar"></i></div>
-          <p class="stock__txt">Lot de décembre&nbsp;: <b>87 % parti</b> · <span id="shipTxt">expédié aujourd'hui</span></p>
+        <div class="pay" aria-label="Moyens de paiement"><span>CB</span><span>Visa</span><span>Mastercard</span><span>Apple Pay</span><span>PayPal</span></div>
+
+        <div class="acc">
+          <details>
+            <summary>Ingrédients<svg><use href="#i-plus"/></svg></summary>
+            <p>Eau gazéifiée, jus de yuzu (4 %), extrait de thé vert (caféine naturelle 80 mg), L-théanine, acidifiant&nbsp;: acide citrique, arômes naturels, édulcorant&nbsp;: glycosides de stéviol.</p>
+          </details>
+          <details>
+            <summary>Valeurs nutritionnelles<svg><use href="#i-plus"/></svg></summary>
+            <table class="nutri">
+              <tr><th>Pour 330 ml</th><td></td></tr>
+              <tr><th>Énergie</th><td>30 kcal</td></tr>
+              <tr><th>Sucres</th><td>0 g</td></tr>
+              <tr><th>Caféine</th><td>80 mg</td></tr>
+              <tr><th>Sel</th><td>0,02 g</td></tr>
+            </table>
+          </details>
+          <details>
+            <summary>Livraison &amp; retours<svg><use href="#i-plus"/></svg></summary>
+            <p>Expédition sous 24 h depuis la France, livrée en 2 à 3 jours ouvrés. Livraison offerte dès 30 €. Pas convaincu&nbsp;? On te rembourse pendant 30 jours, même si les canettes sont ouvertes.</p>
+          </details>
         </div>
+      </div>
+    </section>
+
+    <!-- 8. FAQ -->
+    <section class="faq" id="faq">
+      <div class="faq__head">
+        <p class="kicker">FAQ</p>
+        <h2>Tu te poses<br>des questions&nbsp;?</h2>
+        <p class="faq__help">Une autre question&nbsp;? <a href="#faq">Écris-nous</a>, on répond en moins de 24 h.</p>
+      </div>
+      <div class="faq__list">
+        <details>
+          <summary>Combien de caféine dans une canette&nbsp;?<svg><use href="#i-plus"/></svg></summary>
+          <p>80 mg, issus du thé vert&nbsp;: l'équivalent d'un expresso. La L-théanine lisse l'effet&nbsp;: tu restes concentré, sans pic ni coup de barre.</p>
+        </details>
+        <details>
+          <summary>Zéro sucre, vraiment&nbsp;?<svg><use href="#i-plus"/></svg></summary>
+          <p>Oui&nbsp;: 0 g de sucre et 30 kcal par canette. Le goût vient du jus d'agrumes et d'un soupçon de stévia.</p>
+        </details>
+        <details>
+          <summary>Comment fonctionne l'abonnement&nbsp;?<svg><use href="#i-plus"/></svg></summary>
+          <p>Tu reçois ton pack toutes les 4 semaines avec 15 % de réduction. Tu changes de goût, décales ou annules en un clic depuis ton compte, sans frais.</p>
+        </details>
+        <details>
+          <summary>Quels sont les délais de livraison&nbsp;?<svg><use href="#i-plus"/></svg></summary>
+          <p>Commandé avant 17 h, expédié le jour même. Compte 2 à 3 jours ouvrés en France métropolitaine.</p>
+        </details>
+        <details>
+          <summary>Est-ce que je peux mélanger les goûts&nbsp;?<svg><use href="#i-plus"/></svg></summary>
+          <p>Oui&nbsp;: ajoute plusieurs packs de goûts différents au panier, la livraison reste offerte dès 30 €.</p>
+        </details>
       </div>
     </section>
 
   </main>
 
   <footer class="footer">
-    <p class="footer__word" aria-hidden="true">LUMA</p>
+    <div class="footer__top">
+      <div class="news">
+        <h3>−10 % sur ta première commande</h3>
+        <p>Nouveaux goûts, éditions limitées et offres en avant-première. Zéro spam.</p>
+        <form class="news__form" id="newsForm" novalidate>
+          <input type="email" name="email" placeholder="Ton adresse e-mail" aria-label="Adresse e-mail" autocomplete="email">
+          <button class="btn btn--glass" type="submit">S'inscrire</button>
+        </form>
+        <p class="news__ok" id="newsOk" role="status"></p>
+      </div>
+      <div class="footer__cols">
+        <div><h4>Boutique</h4><a href="#offre" data-scroll>Pack découverte</a><a href="#gouts" data-scroll>Les goûts</a><a href="#offre" data-scroll>Abonnement</a></div>
+        <div><h4>Aide</h4><a href="#faq" data-scroll>FAQ</a><a href="#faq" data-scroll>Livraison</a><a href="#faq" data-scroll>Retours</a></div>
+        <div><h4>La marque</h4><a href="#dedans" data-scroll>Ingrédients</a><a href="#avis" data-scroll>Avis clients</a><a href="#top" data-scroll>Notre histoire</a></div>
+      </div>
+    </div>
+    <p class="footer__word" aria-hidden="true">yuzu</p>
     <div class="footer__row">
-      <span>© 2026 LUMA · Projet de démonstration</span>
-      <span>Boisson fictive · Illustrations générées par IA</span>
-      <a href="#top" data-scroll>Remonter ↑</a>
+      <span>© 2026 Yuzu · Marque fictive, site de démonstration</span>
+      <div class="pay pay--dark"><span>CB</span><span>Visa</span><span>Mastercard</span><span>Apple Pay</span><span>PayPal</span></div>
+      <span class="footer__legal"><a href="#top">Mentions légales</a><a href="#top">CGV</a><a href="#top">Confidentialité</a></span>
     </div>
   </footer>
+
+  <!-- PANIER (tiroir) -->
+  <div class="cart" id="cart" aria-hidden="true">
+    <div class="cart__scrim" data-close></div>
+    <aside class="cart__panel" role="dialog" aria-modal="true" aria-label="Panier" data-lenis-prevent>
+      <header class="cart__head">
+        <h3>Panier <span id="cartN">(0)</span></h3>
+        <button class="icon-btn" type="button" data-close aria-label="Fermer le panier"><svg><use href="#i-close"/></svg></button>
+      </header>
+      <div class="cart__ship">
+        <p id="shipMsg">Plus que 30,00 € pour la livraison offerte</p>
+        <div class="cart__bar"><i id="shipBar"></i></div>
+      </div>
+      <div class="cart__body">
+        <ul class="cart__items" id="cartItems"></ul>
+        <p class="cart__empty" id="cartEmpty">Ton panier est vide.</p>
+        <div class="cart__upsell" id="cartUpsell"></div>
+      </div>
+      <footer class="cart__foot">
+        <div class="cart__total"><span>Sous-total</span><b id="cartTotal">0,00 €</b></div>
+        <p class="cart__note">Taxes incluses. Frais de port calculés à l'étape suivante.</p>
+        <button class="btn btn--buy btn--full" id="checkoutBtn" type="button"><span class="btn__spin" aria-hidden="true"></span><svg class="btn__ico"><use href="#i-lock"/></svg><span class="btn__lbl">Paiement sécurisé</span></button>
+        <div class="pay"><span>CB</span><span>Visa</span><span>Mastercard</span><span>Apple Pay</span><span>PayPal</span></div>
+      </footer>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-  <script src="js/can3d.js?v=5"></script>
-  <script src="js/main.js?v=5"></script>
+  <script src="js/can3d.js?v=8"></script>
+  <script src="js/main.js?v=8"></script>
 </body>
 </html>

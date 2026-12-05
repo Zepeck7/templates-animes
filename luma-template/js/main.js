@@ -1,6 +1,6 @@
 /* ==========================================================================
-   LUMA — main.js
-   GSAP + ScrollTrigger + Lenis + canette 3D (can3d.js).
+   Yuzu — main.js
+   GSAP + ScrollTrigger + Lenis + canette 3D (can3d.js) + boutique (fiche produit, panier).
    Raccourcis :  R = mode reel (pilote automatique)   H = masquer l'UI   Échap = stop
    URL :  ?reel        → lance le mode reel après le chargement
           ?speed=1.4   → accélère (ou ralentit, ex. 0.8) le mode reel
@@ -16,6 +16,7 @@
   const isTouch = matchMedia('(hover: none), (pointer: coarse)').matches;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const params = new URLSearchParams(location.search);
+  if (params.has('demo')) root.classList.add('is-demo');
   const SPEED = clamp(parseFloat(params.get('speed')) || 1, .3, 4);
   const mobile = () => innerWidth <= 760;
   const vw = v => v * innerWidth / 100;
@@ -51,9 +52,9 @@
   /* ---------- Goûts ---------- */
   const IMG = k => ({ slice: `img/${k}-slice.webp`, slice2: `img/${k}-slice2.webp`, leaf: 'img/leaf.webp' });
   const FLAVORS = [
-    { key: 'yuzu', label: 'YUZU', bg: '#e4ef3d', ink: '#13301b', rim: '#f4ff6a', img: IMG('yuzu') },
-    { key: 'pamplemousse', label: 'PAMPLEMOUSSE ROSE', bg: '#ff5d8f', ink: '#3a0919', rim: '#ff7aa5', img: IMG('pamplemousse') },
-    { key: 'citron', label: 'CITRON VERT', bg: '#79e05a', ink: '#0e2b13', rim: '#9bff7a', img: IMG('citron') },
+    { key: 'yuzu', name: 'Yuzu', label: 'ORIGINAL', bg: '#e4ef3d', ink: '#13301b', rim: '#f4ff6a', img: IMG('yuzu') },
+    { key: 'pamplemousse', name: 'Pamplemousse', label: 'PAMPLEMOUSSE ROSE', bg: '#ff5d8f', ink: '#3a0919', rim: '#ff7aa5', img: IMG('pamplemousse') },
+    { key: 'citron', name: 'Citron vert', label: 'CITRON VERT', bg: '#79e05a', ink: '#0e2b13', rim: '#9bff7a', img: IMG('citron') },
   ];
   let can = null;
   let theme = 0;
@@ -62,7 +63,9 @@
     theme = i;
     gsap.to(root, { '--accent': FLAVORS[i].bg, duration: instant ? 0 : .8, ease: 'power2.out', overwrite: true });
     if (can) can.setFlavor(i, instant);
-    $$('.chip').forEach(c => c.classList.toggle('is-on', +c.dataset.f === i));
+    $$('.swatch').forEach(c => { const on = +c.dataset.f === i; c.classList.toggle('is-on', on); c.setAttribute('aria-checked', on); });
+    const fn = $('#flavorName');
+    if (fn) fn.textContent = FLAVORS[i].name;
   }
 
   /* ---------- Découpage de texte ---------- */
@@ -179,8 +182,8 @@
       .fromTo(sprs.map(o => o.inner), { x: 0, y: 0, scale: 0, opacity: 0, rotation: i => HERO[i].r - 120 },
         { x: i => sx(HERO[i]), y: i => sy(HERO[i]), scale: 1, opacity: 1, rotation: i => HERO[i].r, duration: 1.6, ease: 'expo.out', stagger: .05 }, .45)
       .fromTo('.hero__title .line > span', { yPercent: 110 }, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: .08 }, .55)
-      .fromTo('.hero__cta > *, .hero__tags li', { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .9, ease: 'power3.out', stagger: .06 }, .8)
-      .fromTo('.nav', { y: -30, opacity: 0 }, { y: 0, opacity: 1, duration: .9, ease: 'power3.out' }, .8)
+      .fromTo('.hero__rating, .hero__cta > *, .hero__tags li', { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .9, ease: 'power3.out', stagger: .06 }, .8)
+      .fromTo('.site-header', { y: -30, opacity: 0 }, { y: 0, opacity: 1, duration: .9, ease: 'power3.out' }, .8)
       .add(() => sprs.forEach(o => { o.intro = false; }));
     heroTl.progress(0);
 
@@ -437,6 +440,68 @@
   /* ==========================================================================
      6. AVIS
      ========================================================================== */
+  /* contenu de démonstration : à remplacer par les vrais avis du client (ou un widget Judge.me / Trustpilot) */
+  const REVIEWS = [
+    { r: 5, f: 0, pack: 'Pack 12', date: '28/11/2026', name: 'Inès B.', city: 'Lyon', up: 21,
+      t: 'Remplace mon café de 15 h', b: "J'en prends une après la pause déj. Pas de pic bizarre ni de coup de barre une heure après. Le goût est vraiment acidulé, pas sirupeux comme les energy drinks classiques." },
+    { r: 4, f: 2, pack: 'Pack 6', date: '25/11/2026', name: 'Hugo M.', city: 'Nantes', up: 9,
+      t: 'Très bon, un peu trop pétillant pour moi', b: "Le citron vert est super frais et on ne sent pas du tout l'absence de sucre. 4 étoiles parce que je la trouve un peu trop gazeuse, mais je recommande.",
+      reply: "Merci Hugo ! Astuce : servie bien fraîche dans un verre, elle pétille un peu moins." },
+    { r: 5, f: 1, pack: 'Pack 24', date: '21/11/2026', name: 'Thomas R.', city: 'Paris', up: 17,
+      t: 'Mon équipe est devenue accro', b: "Commandé pour le bureau, le pack de 24 est parti en une semaine. Le pamplemousse fait l'unanimité. Livré en 2 jours, carton impeccable." },
+    { r: 5, f: 0, pack: 'Abonnement', date: '16/11/2026', name: 'Camille D.', city: 'Bordeaux', up: 32,
+      t: 'Enfin sans la descente', b: "Je buvais deux energy drinks par jour pendant mes révisions, avec le crash qui va avec. Là je tiens l'après-midi sans trembler. Passée à l'abonnement : −15 % et je décale une livraison en un clic." },
+    { r: 4, f: 1, pack: 'Pack 12', date: '12/11/2026', name: 'Sarah L.', city: 'Lille', up: 6,
+      t: 'Bon goût, livraison rapide', b: "Le pamplemousse est très réussi, légèrement amer comme le vrai fruit. Un peu cher à l'unité, d'où le pack de 12 qui revient bien moins cher." },
+    { r: 5, f: 2, pack: 'Pack 12', date: '08/11/2026', name: 'Yanis K.', city: 'Marseille', up: 11,
+      t: 'La meilleure des trois', b: "J'ai pris le pack découverte avant de choisir : le citron vert est le plus rafraîchissant après le sport. 30 kcal, plus d'excuse." },
+    { r: 5, f: 0, pack: 'Pack 6', date: '03/11/2026', name: 'Nora A.', city: 'Toulouse', up: 4,
+      t: 'Offert, puis recommandé', b: "Offert à mon frère qui ne jurait que par les sodas. Il a recommandé un pack derrière. Et la canette est vraiment belle." },
+    { r: 5, f: 1, pack: 'Pack 6', date: '29/10/2026', name: 'Léa F.', city: 'Rennes', up: 8,
+      t: 'Parfait avant la salle', b: "Une canette 30 minutes avant la séance, énergie stable du début à la fin. Le pamplemousse est mon préféré." },
+    { r: 3, f: 2, pack: 'Pack 6', date: '24/10/2026', name: 'Julien P.', city: 'Strasbourg', up: 3,
+      t: 'Bien fait, mais pas pour moi', b: "Produit de qualité et la caféine du thé vert est plus douce. Je préfère simplement les boissons plus sucrées. Rien à redire sur le service.",
+      reply: "Merci Julien pour ton retour honnête ! Le pamplemousse est le plus rond des trois, si tu veux retenter." },
+  ];
+  const FIRST = 6;
+  function initReviews() {
+    const grid = $('#rvGrid'), more = $('#rvMore');
+    const ini = n => n.split(' ').map(w => w[0]).join('').replace('.', '');
+    grid.innerHTML = REVIEWS.map((v, i) => `<article class="rcard" data-f="${v.f}" data-i="${i}">
+        <div class="rcard__top"><span class="rcard__stars" aria-label="${v.r} sur 5"><b>${'★'.repeat(v.r)}</b>${'★'.repeat(5 - v.r)}</span><time>${v.date}</time></div>
+        <h4>${v.t}</h4>
+        <p>${v.b}</p>
+        ${v.reply ? `<div class="rcard__reply"><b>Réponse de Yuzu</b>${v.reply}</div>` : ''}
+        <div class="rcard__who"><i>${ini(v.name)}</i><div><b>${v.name}</b><span>${v.city} · <em>✓ Achat vérifié</em></span></div><span class="rcard__tag">${FLAVORS[v.f].name} · ${v.pack}</span></div>
+        <div class="rcard__foot">Utile ? <button class="rcard__help" type="button" data-up="${v.up}">Oui (${v.up})</button></div>
+      </article>`).join('');
+    let filter = 'all', all = false;
+    const show = () => {
+      $$('.rcard', grid).forEach(c => {
+        const i = +c.dataset.i, f = c.dataset.f;
+        c.hidden = filter === 'all' ? (!all && i >= FIRST) : f !== filter;
+      });
+      more.hidden = filter !== 'all' || all;
+      clearTimeout(show.t); show.t = setTimeout(() => ScrollTrigger.refresh(), 60);
+    };
+    $$('.rv__chip').forEach(ch => ch.addEventListener('click', () => {
+      filter = ch.dataset.rf;
+      $$('.rv__chip').forEach(c => c.classList.toggle('is-on', c === ch));
+      show();
+      gsap.fromTo($$('.rcard:not([hidden])', grid), { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: .5, stagger: .05, ease: 'power3.out' });
+    }));
+    more.addEventListener('click', () => { all = true; show(); });
+    grid.addEventListener('click', e => {
+      const b = e.target.closest('.rcard__help');
+      if (!b) return;
+      const on = b.classList.toggle('is-on');
+      b.textContent = `Oui (${+b.dataset.up + (on ? 1 : 0)})`;
+    });
+    $('.rv__write').addEventListener('click', () => toast("Démo : le formulaire d'avis se branche sur Judge.me ou Trustpilot"));
+    show();
+    gsap.from('.rv__sum, .rcard:not([hidden])', { y: 40, opacity: 0, duration: .9, ease: 'power3.out', stagger: .06, scrollTrigger: { trigger: '.rv', start: 'top 80%' } });
+  }
+
   function initProof() {
     const num = $('#proofNum'), o = { v: 0 };
     const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -445,90 +510,212 @@
       scrollTrigger: { id: 'proof', trigger: '.proof__head', start: 'top 85%', end: 'top 25%', scrub: 1 },
       onUpdate: () => { num.textContent = fmt(Math.round(o.v)); },
     });
-    $$('.marquee').forEach(m => {
-      const track = $('.marquee__track', m), dir = +m.dataset.dir;
-      track.innerHTML += track.innerHTML;
-      let x = 0, half = track.scrollWidth / 2, active = false;
-      ScrollTrigger.create({ trigger: m, start: 'top bottom', end: 'bottom top', onToggle: s => { active = s.isActive; } });
-      ScrollTrigger.addEventListener('refresh', () => { half = track.scrollWidth / 2; });
-      gsap.ticker.add((t, dt) => {
-        if (!active) return;
-        const v = Math.abs(lenis.velocity || 0);
-        x -= dir * (0.9 + v * .35) * (dt / 16.7);
-        if (x <= -half) x += half;
-        if (x > 0) x -= half;
-        track.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
-      });
-    });
+    initReviews();
   }
 
   /* ==========================================================================
      7. OFFRE
      ========================================================================== */
+  /* --- prix (à adapter au catalogue du client) --- */
+  const UNIT_PRICE = 2.99, SUB_OFF = .15, FREE_SHIP = 30;
+  const PACKS = [{ n: 6, price: 14.9 }, { n: 12, price: 24.9 }, { n: 24, price: 44.9 }];
+  const eur = v => v.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
+  const sel = { pack: 1, plan: 0, qty: 1 };                       // le goût = theme
+  const unitPrice = (pack, plan) => PACKS[pack].price * (plan ? 1 - SUB_OFF : 1);
+
+  function renderPdp() {
+    const p = PACKS[sel.pack], now = unitPrice(sel.pack, sel.plan), was = p.n * UNIT_PRICE;
+    $('#pdpNow').textContent = eur(now);
+    $('#pdpWas').textContent = eur(was);
+    $('#pdpSave').textContent = `−${Math.round((1 - now / was) * 100)} %`;
+    $('#pdpUnit').textContent = `Soit ${eur(now / p.n)} la canette · TVA incluse`;
+    $('#planOnce').textContent = eur(p.price);
+    $('#planSub').textContent = eur(p.price * (1 - SUB_OFF));
+    $('#qty').textContent = sel.qty;
+    $('#buyPrice').textContent = eur(now * sel.qty);
+    $('#stickyInfo').textContent = `${p.n} canettes · ${eur(now)}`;
+    $$('.pack').forEach(b => { const on = +b.dataset.pack === sel.pack; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', on); });
+    $$('.plan').forEach(b => { const on = +b.dataset.plan === sel.plan; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', on); });
+  }
+
   function initOffer() {
-    $$('.chip').forEach(c => c.addEventListener('click', () => setTheme(+c.dataset.f)));
-    gsap.fromTo('.offer__card', { y: 90, opacity: 0 }, { y: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: '#offre', start: 'top 85%', end: 'top 25%', scrub: 1 } });
-    gsap.to('#stockBar', { scaleX: 1, duration: 1.8, ease: 'expo.out', scrollTrigger: { trigger: '.stock', start: 'top 95%', toggleActions: 'play none none reverse' } });
-    // urgence réelle : heure limite d'expédition (17 h)
+    $$('.swatch').forEach(c => c.addEventListener('click', () => setTheme(+c.dataset.f)));
+    $$('.pack').forEach(b => b.addEventListener('click', () => { sel.pack = +b.dataset.pack; renderPdp(); }));
+    $$('.plan').forEach(b => b.addEventListener('click', () => { sel.plan = +b.dataset.plan; renderPdp(); }));
+    $$('#pdp .qty button').forEach(b => b.addEventListener('click', () => { sel.qty = clamp(sel.qty + +b.dataset.q, 1, 20); renderPdp(); }));
+    renderPdp();
+    gsap.fromTo('.pdp', { y: 70, opacity: 0 }, { y: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: '#offre', start: 'top 85%', end: 'top 30%', scrub: 1 } });
+    // heure limite d'expédition (17 h)
     const now = new Date(), cut = new Date(now);
     cut.setHours(17, 0, 0, 0);
     const m = Math.round((cut - now) / 60000);
     $('#shipTxt').textContent = m > 0 ? `expédié aujourd'hui (encore ${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')})` : 'expédié demain matin';
     $('#buyBtn').addEventListener('click', e => {
-      e.preventDefault();   // démo : branche ici ton panier Shopify / Stripe
-      gsap.fromTo(e.currentTarget, { scale: .95 }, { scale: 1, duration: .9, ease: 'elastic.out(1, .4)' });
+      gsap.fromTo(e.currentTarget, { scale: .96 }, { scale: 1, duration: .8, ease: 'elastic.out(1, .45)' });
+      Cart.add(theme, sel.pack, sel.plan, sel.qty);
+      Cart.open();
     });
+    $('#stickyAdd').addEventListener('click', () => { Cart.add(theme, sel.pack, sel.plan, 1); Cart.open(); });
   }
 
   /* ==========================================================================
-     CHROME : nav, CTA flottant, curseur, boutons magnétiques
+     PANIER — tiroir latéral (démo : branche le bouton de paiement sur Shopify / Stripe)
+     ========================================================================== */
+  const Cart = (() => {
+    const items = [];
+    const el = $('#cart'), list = $('#cartItems'), btn = $('#cartBtn'), count = $('#cartCount');
+    let isOpen = false;
+    const total = () => items.reduce((s, it) => s + unitPrice(it.pack, it.plan) * it.qty, 0);
+    const n = () => items.reduce((s, it) => s + it.qty, 0);
+    function render() {
+      list.innerHTML = items.map((it, i) => {
+        const f = FLAVORS[it.f], p = PACKS[it.pack];
+        return `<li class="cart-item">
+          <div class="cart-item__img" style="background:${f.bg}"><img src="img/${f.key}-slice.webp" alt=""></div>
+          <div><h4>Pack ${p.n} canettes · ${f.name}</h4><p>${it.plan ? 'Abonnement −15 % · toutes les 4 semaines' : 'Achat unique'}</p>
+            <div class="cart-item__row"><div class="qty"><button type="button" data-i="${i}" data-d="-1" aria-label="Retirer un"><svg><use href="#i-minus"/></svg></button><span>${it.qty}</span><button type="button" data-i="${i}" data-d="1" aria-label="Ajouter un"><svg><use href="#i-plus"/></svg></button></div>
+            <button class="cart-item__rm" type="button" data-rm="${i}">Retirer</button></div></div>
+          <span class="cart-item__price">${eur(unitPrice(it.pack, it.plan) * it.qty)}</span>
+        </li>`;
+      }).join('');
+      const t = total(), left = FREE_SHIP - t;
+      $('#cartTotal').textContent = eur(t);
+      $('#cartN').textContent = `(${n()})`;
+      $('#shipMsg').innerHTML = left > 0 ? `Plus que <b>${eur(left)}</b> pour la livraison offerte` : '<svg><use href="#i-check"/></svg><b>Livraison offerte débloquée</b>';
+      $('#shipBar').style.width = `${Math.min(100, t / FREE_SHIP * 100)}%`;
+      el.classList.toggle('is-free', left <= 0);
+      el.classList.toggle('is-empty', !items.length);
+      // suggestions : les goûts pas encore dans le panier, en pack de 6
+      const inCart = new Set(items.map(it => it.f));
+      const sug = FLAVORS.map((f, i) => i).filter(i => !inCart.has(i)).slice(0, items.length ? 2 : 3);
+      $('#cartUpsell').innerHTML = sug.length ? `<h5>${items.length ? 'Complète ton panier' : 'Nos packs de 6'}</h5><div class="ups">${sug.map(i => {
+        const f = FLAVORS[i];
+        return `<div class="ups__item"><div class="ups__img" style="background:${f.bg}"><img src="img/${f.key}-slice.webp" alt=""></div>
+          <div><b>Pack 6 · ${f.name}</b><span>${eur(PACKS[0].price)}</span></div>
+          <button class="ups__add" type="button" data-add="${i}"><svg><use href="#i-plus"/></svg>Ajouter</button></div>`;
+      }).join('')}</div>` : '';
+      count.textContent = n();
+      btn.classList.toggle('has-items', items.length > 0);
+    }
+    function add(f, pack, plan, qty) {
+      const found = items.find(it => it.f === f && it.pack === pack && it.plan === plan);
+      if (found) found.qty = Math.min(20, found.qty + qty); else items.push({ f, pack, plan, qty });
+      render();
+      gsap.fromTo(count, { scale: 1.6 }, { scale: 1, duration: .7, ease: 'elastic.out(1, .4)', clearProps: 'scale' });
+    }
+    function open() {
+      if (isOpen) return;
+      isOpen = true;
+      el.classList.add('is-open');
+      el.setAttribute('aria-hidden', 'false');
+      if (!root.classList.contains('is-reel')) lenis.stop();
+      if (items.length) gsap.fromTo('.cart-item', { x: 40, opacity: 0 }, { x: 0, opacity: 1, duration: .7, ease: 'expo.out', stagger: .06, delay: .25 });
+    }
+    function close() {
+      if (!isOpen) return;
+      isOpen = false;
+      el.classList.remove('is-open');
+      el.setAttribute('aria-hidden', 'true');
+      if (!root.classList.contains('is-reel')) lenis.start();
+    }
+    $('#cartUpsell').addEventListener('click', e => {
+      const b = e.target.closest('[data-add]');
+      if (!b) return;
+      add(+b.dataset.add, 0, 0, 1);
+      gsap.fromTo('.cart-item:last-child', { x: 40, opacity: 0 }, { x: 0, opacity: 1, duration: .7, ease: 'expo.out' });
+    });
+    list.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      if (b.dataset.rm != null) items.splice(+b.dataset.rm, 1);
+      else if (b.dataset.d) { const it = items[+b.dataset.i]; it.qty += +b.dataset.d; if (it.qty < 1) items.splice(+b.dataset.i, 1); }
+      render();
+    });
+    $$('[data-close]', el).forEach(b => b.addEventListener('click', close));
+    btn.addEventListener('click', () => (isOpen ? close() : open()));
+    addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    $('#checkoutBtn').addEventListener('click', e => {
+      const b = e.currentTarget;
+      if (b.classList.contains('is-loading') || !items.length) return;
+      b.classList.add('is-loading');
+      $('.btn__lbl', b).textContent = 'Redirection vers le paiement…';
+      setTimeout(() => {
+        b.classList.remove('is-loading');
+        $('.btn__lbl', b).textContent = 'Paiement sécurisé';
+        toast('Démo : le paiement se branche sur Shopify ou Stripe');
+      }, 1500);
+    });
+    render();
+    return { add, open, close, get isOpen() { return isOpen; }, clear: () => { items.length = 0; render(); } };
+  })();
+
+  let toastT = 0;
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('is-on');
+    clearTimeout(toastT);
+    toastT = setTimeout(() => t.classList.remove('is-on'), 2600);
+  }
+
+  /* ==========================================================================
+     EN-TÊTE, barre d'achat flottante, accordéons, newsletter, reflets du verre
      ========================================================================== */
   function initChrome() {
     const nav = $('#nav'), cta = $('#stickyCta');
     let hidden = false;
     lenis.on('scroll', l => {
-      const h = l.direction === 1 && l.scroll > innerHeight * .6;
+      const h = l.direction === 1 && l.scroll > innerHeight * .6 && !nav.classList.contains('menu-open');
       if (h !== hidden) { hidden = h; gsap.to(nav, { yPercent: h ? -130 : 0, duration: .7, ease: 'expo.out' }); }
+      nav.classList.toggle('is-scrolled', l.scroll > 20);
     });
     const dark = {};
-    ['#gouts', '#offre'].forEach(sel => {
-      const el = $(sel), trig = el.parentElement.classList.contains('pin-spacer') ? el.parentElement : el;
+    ['#gouts', '#offre', '#faq'].forEach(s => {
+      const el = $(s), trig = el.parentElement.classList.contains('pin-spacer') ? el.parentElement : el;
       ScrollTrigger.create({
-        trigger: trig, start: 'top 40px', end: 'bottom 40px',
-        onToggle: s => { dark[sel] = s.isActive; nav.classList.toggle('is-dark', Object.values(dark).some(Boolean)); },
+        trigger: trig, start: 'top 70px', end: 'bottom 70px',
+        onToggle: st => { dark[s] = st.isActive; nav.classList.toggle('is-dark', Object.values(dark).some(Boolean)); },
       });
     });
-    gsap.set(cta, { xPercent: -50, yPercent: 180 });
+    // menu mobile
+    const menuBtn = $('#menuBtn');
+    const setMenu = on => { nav.classList.toggle('menu-open', on); menuBtn.setAttribute('aria-expanded', on); };
+    menuBtn.addEventListener('click', () => setMenu(!nav.classList.contains('menu-open')));
+    $$('#menu a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+
+    gsap.set(cta, { xPercent: () => (mobile() ? 0 : -50), yPercent: 180 });
+    ScrollTrigger.addEventListener('refresh', () => gsap.set(cta, { xPercent: mobile() ? 0 : -50 }));
     const hud = $('#reelBtn');
     let ctaOn = false;
     lenis.on('scroll', l => {
-      const y = l.scroll, H = innerHeight, fl = ScrollTrigger.getById('flavors');
-      const inFlavors = fl && y > fl.start - H * .45 && y < fl.end + H * .2;
-      const on = y > H * .5 && !inFlavors && y < offerTopCache - H * .2;
-      if (on !== ctaOn) { ctaOn = on; gsap.to(cta, { yPercent: on ? 0 : 180, duration: .8, ease: 'expo.out', overwrite: true }); }
+      const y = l.scroll, H = innerHeight;
+      // la barre reste discrète : jamais pendant les grandes animations ni sur la fiche produit
+      const inPin = ['pain', 'inside', 'flavors'].some(id => { const t = ScrollTrigger.getById(id); return t && y > t.start - H * .45 && y < t.end + H * .2; });
+      const on = y > H * .5 && !inPin && y < offerTopCache - H * .8;
+      if (on !== ctaOn) { ctaOn = on; gsap.to(cta, { yPercent: on ? 0 : 180, duration: .8, ease: 'expo.out', overwrite: 'auto' }); }
       hud.classList.toggle('is-away', y > H * .35);
     });
-  }
-  function initCursor() {
-    if (isTouch) return;
-    root.classList.add('has-cursor');
-    const c = $('.cursor');
-    const x = gsap.quickTo(c, 'x', { duration: .35, ease: 'power3' }), y = gsap.quickTo(c, 'y', { duration: .35, ease: 'power3' });
-    addEventListener('mousemove', e => { x(e.clientX); y(e.clientY); c.classList.add('is-visible'); }, { passive: true });
-    document.addEventListener('mouseleave', () => c.classList.remove('is-visible'));
-    document.addEventListener('mouseover', e => c.classList.toggle('is-link', !!e.target.closest('a, button')));
-  }
-  function initMagnetic() {
-    if (isTouch) return;
-    $$('.magnetic').forEach(el => {
-      const xTo = gsap.quickTo(el, 'x', { duration: .6, ease: 'power3' }), yTo = gsap.quickTo(el, 'y', { duration: .6, ease: 'power3' });
-      el.addEventListener('mousemove', e => {
-        const r = el.getBoundingClientRect();
-        xTo((e.clientX - r.left - r.width / 2) * .3);
-        yTo((e.clientY - r.top - r.height / 2) * .3);
-      });
-      el.addEventListener('mouseleave', () => { xTo(0); yTo(0); });
+
+    // accordéons : la page change de hauteur → on recalcule les positions
+    let rf = 0;
+    $$('details').forEach(d => d.addEventListener('toggle', () => { clearTimeout(rf); rf = setTimeout(() => ScrollTrigger.refresh(), 120); }));
+
+    // newsletter (démo : rien n'est envoyé)
+    $('#newsForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const v = e.currentTarget.email.value.trim(), ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+      $('#newsOk').textContent = ok ? 'Merci ! Ton code −10 % arrive dans ta boîte mail.' : 'Vérifie ton adresse e-mail.';
+      $('#newsOk').style.color = ok ? '' : '#ff8a8a';
     });
+
+    // verre liquide : le reflet suit la souris
+    if (!isTouch) {
+      $$('.btn--glass').forEach(b => b.addEventListener('pointermove', e => {
+        const r = b.getBoundingClientRect();
+        b.style.setProperty('--mx', `${((e.clientX - r.left) / r.width * 100).toFixed(1)}%`);
+        b.style.setProperty('--my', `${((e.clientY - r.top) / r.height * 100).toFixed(1)}%`);
+      }));
+    }
   }
 
   /* ==========================================================================
@@ -544,6 +731,8 @@
     const offerTop = docTop('#offre');
     offerTopCache = offerTop;
     const limit = ScrollTrigger.maxScroll(window);
+    // ordi : la canette reste à côté de la fiche produit jusqu'à la fin de la section
+    const holdEnd = M ? offerTop : Math.max(offerTop, offerTop + $('#offre').offsetHeight - H);
     const hero = M ? { y: .36, s: .56 } : { y: -.02, s: 1 };
     const inS = M ? { y: .2, s: .62 } : { y: -.02, s: 1.04 };
     const flS = M ? { y: .1, s: .82 } : { y: -.02, s: 1 };
@@ -576,7 +765,8 @@
       K(fl.end + H * .8, { x: off.x, y: -1.95, s: off.s, rx: .3, ry: 5.5, rz: -.2 }),
       K(offerTop - H * .95, { x: off.x, y: -1.95, s: off.s, rx: .3, ry: 5.5, rz: -.2 }),
       K(offerTop, { ...off, rx: .08, ry: 6, rz: -.12 }),
-      K(Math.max(limit, offerTop + 1), { ...off, y: off.y + 2 * (limit - offerTop) / H, rx: .08, ry: 6.25, rz: -.12, lin: true }),
+      K(holdEnd, { ...off, rx: .08, ry: 6.12, rz: -.12, lin: true }),
+      K(Math.max(limit, holdEnd + 1), { ...off, y: off.y + 2 * (limit - holdEnd) / H, rx: .08, ry: 6.25, rz: -.12, lin: true }),
     ];
     for (let i = 1; i < keys.length; i++) if (keys[i].p < keys[i - 1].p) keys[i].p = keys[i - 1].p;
   }
@@ -635,12 +825,29 @@
     const cd = $('#countdown');
     const ease = t => -(Math.cos(Math.PI * t) - 1) / 2;
     const go = (y, dur) => new Promise(res => lenis.scrollTo(y, { duration: dur, easing: ease, lock: true, force: true, onComplete: res }));
-    async function cycleChips(me) {
+    // à la boutique : on passe les 3 goûts, on ajoute au panier, le tiroir s'ouvre puis se referme
+    async function shopDemo(me) {
       for (const i of [1, 2, 0]) {
-        await sleep(1100 / SPEED);
+        await sleep(1000 / SPEED);
         if (me !== token) return;
         setTheme(i);
       }
+      await sleep(900 / SPEED);
+      if (me !== token) return;
+      const b = $('#buyBtn'), r = b.getBoundingClientRect();
+      if (r.bottom > innerHeight - 20) await go(lenis.scroll + r.bottom - innerHeight + innerHeight * .12, .9 / SPEED);
+      if (me !== token) return;
+      await sleep(250 / SPEED);
+      b.click();
+      await sleep(1700 / SPEED);
+      if (me !== token) return;
+      // on prend la suggestion : la barre de livraison offerte se remplit et passe au vert
+      const up = $('#cartUpsell .ups__add');
+      if (up) { up.classList.add('is-press'); await sleep(260 / SPEED); if (me !== token) return; up.click(); }
+      await sleep(2200 / SPEED);
+      if (me !== token) return;
+      Cart.close();
+      await sleep(500 / SPEED);
     }
     function waypoints() {
       const st = id => ScrollTrigger.getById(id);
@@ -656,8 +863,9 @@
         { y: st('flavors').start, dur: 1.8, hold: .2 },
         { y: st('flavors').end, dur: 7.5, hold: .3 },
         { y: docTop('.proof__head') - H * .14, dur: 2.6, hold: .9 },
-        { y: docTop('#offre'), dur: 3, hold: 3.8, fn: cycleChips },
-        { y: lenis.limit, dur: 2.4, hold: 1.6 },
+        { y: docTop('.rv') - H * .1, dur: 2.2, hold: 1.4 },   // les avis
+        { y: docTop('#offre'), dur: 3, hold: 0, fn: shopDemo, wait: true },
+        { y: lenis.limit, dur: 3.2, hold: 1.6 },
       ];
     }
     async function start() {
@@ -665,6 +873,8 @@
       running = true;
       const me = ++token;
       root.classList.add('is-reel');
+      Cart.close();
+      Cart.clear();
       lenis.start();
       lenis.scrollTo(0, { immediate: true, force: true });
       setTheme(0, true);
@@ -683,7 +893,7 @@
         if (me !== token) return;
         if (Math.abs(wp.y - lenis.scroll) > 2) await go(wp.y, wp.dur / SPEED);
         if (me !== token) return;
-        if (wp.fn) wp.fn(me);
+        if (wp.fn) { const p = wp.fn(me); if (wp.wait) await p; }
         await sleep(wp.hold * 1000 / SPEED);
       }
       stop();
@@ -691,6 +901,7 @@
     function stop() {
       token++;
       running = false;
+      Cart.close();
       root.classList.remove('is-reel');
       gsap.set(cd, { autoAlpha: 0 });
       heroTl.timeScale(1).progress(1);
@@ -707,13 +918,12 @@
     $('#reelBtn').addEventListener('click', start);
     return { start, stop };
   })();
-  window.LUMA = { lenis, reel: Reel, setTheme, get can() { return can; }, debug: () => ({ spinVel, mouse: { ...mSm }, j: { ...journey(lenis.scroll) }, vel: lenis.velocity }) };
+  window.SITE = window.LUMA = { lenis, reel: Reel, setTheme, cart: Cart, get can() { return can; }, debug: () => ({ spinVel, mouse: { ...mSm }, j: { ...journey(lenis.scroll) }, vel: lenis.velocity }) };
 
   /* ==========================================================================
      BOOT
      ========================================================================== */
   async function boot() {
-    initCursor();
     const assets = (async () => {
       try {
         await Promise.race([
@@ -746,7 +956,6 @@
     initProof();
     initOffer();
     initChrome();
-    initMagnetic();
     layoutSprites();
     ScrollTrigger.addEventListener('refreshInit', () => { if (can) can.resize(); });
     ScrollTrigger.addEventListener('refresh', () => { layoutSprites(); buildKeys(); });

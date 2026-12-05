@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LUMA — can3d.js
+   Yuzu — can3d.js
    Canette 3D procédurale (Three.js r149, aucun modèle à télécharger).
    L'étiquette est dessinée en canvas : couleur du goût + images IA + typo.
    API : Can3D.init(canvas, { flavors }) → Promise<{ setState, setFlavor, setBubbles, render, resize }>
@@ -50,7 +50,7 @@ window.Can3D = (() => {
     g.fillRect(0, 0, W, 24);
     g.fillRect(0, H - 24, W, 24);
 
-    // LUMA vertical, au centre
+    // nom vertical, au centre
     g.save();
     g.translate(W * .5, H * .5);
     g.rotate(-Math.PI / 2);
@@ -58,9 +58,9 @@ window.Can3D = (() => {
     g.textBaseline = 'middle';
     g.fillStyle = f.ink;
     g.font = `700 100px ${FONT_D}`;
-    const fs = 100 * (H * .84) / g.measureText('LUMA').width;
+    const fs = 100 * (H * .84) / g.measureText('YUZU').width;
     g.font = `700 ${fs}px ${FONT_D}`;
-    g.fillText('LUMA', 0, fs * .05);
+    g.fillText('YUZU', 0, fs * .05);
     const cap = fs * .72;
     // nom du goût (à gauche du logo)
     g.font = `600 64px ${FONT_D}`;
@@ -68,7 +68,7 @@ window.Can3D = (() => {
     // mention (à droite du logo)
     g.font = `500 30px ${FONT_B}`;
     if ('letterSpacing' in g) g.letterSpacing = '8px';
-    g.fillText('SPARKLING FOCUS · 330 ML', 0, -cap / 2 - 52);
+    g.fillText('ÉNERGIE ZÉRO SUCRE · 330 ML', 0, -cap / 2 - 52);
     g.restore();
     if ('letterSpacing' in g) g.letterSpacing = '0px';
 
@@ -92,7 +92,7 @@ window.Can3D = (() => {
     g.textBaseline = 'alphabetic';
     const ix = W * .835;
     g.font = `700 30px ${FONT_B}`;
-    g.fillText('BOISSON PÉTILLANTE', ix, H * .36);
+    g.fillText('BOISSON ÉNERGISANTE', ix, H * .36);
     g.font = `500 26px ${FONT_B}`;
     ['0 g de sucre · 30 kcal', 'Caféine naturelle 80 mg', 'Thé vert · L-théanine', '330 ml'].forEach((t, i) => g.fillText(t, ix, H * .36 + 46 + i * 38));
     let x = ix;
@@ -221,7 +221,8 @@ window.Can3D = (() => {
     THREE.ColorManagement.legacyMode = false;
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     const mobile = matchMedia('(max-width: 760px)').matches;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobile ? 1.75 : 2));
+    // 1,5 max : net sur les écrans haute densité, et ~45 % de calcul en moins qu'en 2x
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
