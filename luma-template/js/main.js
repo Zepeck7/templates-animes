@@ -760,7 +760,6 @@
   /* --- prix et panier : js/cart.js (partagés avec la page boutique) --- */
   const { UNIT_PRICE, PACKS, eur, unitPrice } = YuzuShop;
   const sel = { pack: 1, plan: 0, qty: 1 };                       // le goût = theme
-  const unitPrice = (pack, plan) => (plan ? PACKS[pack].sub : PACKS[pack].price);
 
   function renderPdp() {
     const p = PACKS[sel.pack], now = unitPrice(sel.pack, sel.plan), was = p.n * UNIT_PRICE;
