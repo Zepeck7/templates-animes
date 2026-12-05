@@ -888,7 +888,7 @@ em { font-style: normal; color: inherit; }
 }
 
 /* ==========================================================================
-   Hero noir : le début du site reste sombre, le reste garde le fond blanc
+   Début du site en noir (hero + 2e section), le reste garde le fond blanc
    ========================================================================== */
 .loader { background: var(--ink); }
 .loader__ghost { -webkit-text-stroke: 2px rgba(243, 239, 230, .18); }
@@ -904,6 +904,10 @@ em { font-style: normal; color: inherit; }
 .hero .btn--glass:hover { background: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, .08)); }
 .hero .hero__btns .btn--line { background: rgba(255, 255, 255, .04); box-shadow: inset 0 0 0 1.5px rgba(243, 239, 230, .45); }
 .hero .hero__btns .btn--line:hover { background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1.5px var(--cream); }
-/* l'en-tête passe en clair tant qu'il est au-dessus du hero noir */
+/* 2e section (« Ton café te lâche… ») noire aussi : le passage au blanc se fait à « Ce qu'il y a dedans » */
+.pain { background: var(--ink); color: var(--cream); }
+.pain .pain__line em { color: var(--accent); background: none; }
+.pain .pain__pop { color: var(--accent); text-shadow: 0 0 80px color-mix(in srgb, var(--accent) 45%, transparent); }
+/* l'en-tête passe en clair tant qu'il est au-dessus du hero et de la 2e section */
 .site-header.on-dark:not(.is-dark) { color: var(--cream); }
 .site-header.on-dark:not(.is-dark) .nav::before { background: rgba(13, 13, 12, .88); box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .08); }
