@@ -309,8 +309,8 @@ em { font-style: normal; color: var(--accent); }
 /* ==========================================================================
    4. LA COURBE
    ========================================================================== */
-.curve { position: relative; padding: 20vh var(--pad) 16vh; }
-.curve__wrap { display: grid; grid-template-columns: minmax(300px, .78fr) 1.22fr; gap: 5vw; align-items: center; }
+.curve { position: relative; min-height: 100vh; display: flex; align-items: center; padding: 120px var(--pad) 50px; }
+.curve__wrap { width: 100%; display: grid; grid-template-columns: minmax(300px, .78fr) 1.22fr; gap: 5vw; align-items: center; }
 .curve__kicker { font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .curve__copy h2 { margin-top: .8rem; font-family: var(--display); font-weight: 600; font-size: clamp(2.6rem, 5vw, 5.6rem); line-height: .95; letter-spacing: -.045em; }
 .curve__copy h2 em { font-style: normal; color: var(--accent); }
@@ -695,7 +695,7 @@ em { font-style: normal; color: var(--accent); }
   .stat--l2 { top: auto; bottom: 8vh; }
   .stat--r1 { top: auto; bottom: 26vh; }
   .stat--r2 { top: auto; bottom: 8vh; }
-  .curve { padding-top: 16vh; }
+  .curve { display: block; min-height: 0; padding: 16vh var(--pad) 12vh; }
   .curve__wrap { grid-template-columns: 1fr; gap: 6vh; }
   .curve__stats { gap: 1.4rem; }
   .curve__stats b { font-size: 1.6rem; }
