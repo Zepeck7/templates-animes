@@ -278,15 +278,51 @@
      4. LA COURBE
      ========================================================================== */
   function initCurve() {
-    const other = $('.chart__other'), luma = $('.chart__luma');
-    [other, luma].forEach(p => { const L = p.getTotalLength(); gsap.set(p, { strokeDasharray: L, strokeDashoffset: L }); });
-    gsap.fromTo('.curve__head h2', { y: 70, opacity: 0 }, { y: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: '.curve', start: 'top 80%', end: 'top 30%', scrub: 1 } });
-    gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { id: 'curve', trigger: '.curve__chart', start: 'top 85%', end: 'bottom 50%', scrub: 1 } })
-      .to(other, { strokeDashoffset: 0, duration: 1 }, 0)
-      .to(luma, { strokeDashoffset: 0, duration: 1 }, .12)
-      .from('.chart__tag--peak', { opacity: 0, scale: .4, transformOrigin: '50% 50%', duration: .12 }, .22)
-      .from('.chart__tag--crash', { opacity: 0, scale: .4, transformOrigin: '50% 50%', duration: .12 }, .46)
-      .from('.chart__tag--luma', { opacity: 0, scale: .4, transformOrigin: '50% 50%', duration: .14 }, .7);
+    // repères du graphique (unités du viewBox) : 0 h → x 30, 4 h → x 610, énergie 0 → y 300, 100 % → y 50
+    const X0 = 30, X1 = 610, Y0 = 300, Y100 = 50;
+    const sample = p => {   // x → y le long d'une courbe
+      const L = p.getTotalLength(), xs = [], ys = [];
+      for (let i = 0; i <= 300; i++) { const pt = p.getPointAtLength(L * i / 300); xs.push(pt.x); ys.push(pt.y); }
+      return x => { let lo = 0, hi = xs.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (xs[m] < x) lo = m; else hi = m; } const t = (x - xs[lo]) / ((xs[hi] - xs[lo]) || 1); return ys[lo] + (ys[hi] - ys[lo]) * clamp(t, 0, 1); };
+    };
+    const yL = sample($('.chart__luma')), yO = sample($('.chart__other'));
+    const clip = $('#chartClipRect'), cur = $('#chartCursor'), dL = $('#dotLuma'), dO = $('#dotOther');
+    const tip = $('#chartTip'), box = $('.chart__box'), tags = [[$('.chart__tag--peak'), 102], [$('.chart__tag--crash'), 200]];
+    const pct = y => `${Math.round(clamp((Y0 - y) / (Y0 - Y100), 0, 1) * 100)} %`;
+    let reveal = X0, hover = null;
+    function draw() {
+      const x = hover == null ? reveal : Math.min(hover, reveal);
+      const ly = yL(x), oy = yO(x);
+      clip.setAttribute('width', reveal);
+      cur.setAttribute('x1', x); cur.setAttribute('x2', x);
+      dL.setAttribute('cx', x); dL.setAttribute('cy', ly);
+      dO.setAttribute('cx', x); dO.setAttribute('cy', oy);
+      tags.forEach(([el, at]) => el.classList.toggle('is-on', reveal >= at));
+      const h = (x - X0) / (X1 - X0) * 4, hh = Math.floor(h), mm = Math.round((h - hh) * 60 / 5) * 5;
+      $('#tipT').textContent = `${hh + (mm === 60 ? 1 : 0)} h ${String(mm === 60 ? 0 : mm).padStart(2, '0')}`;
+      $('#tipY').textContent = pct(ly); $('#tipO').textContent = pct(oy);
+      // la bulle suit le curseur, au-dessus de la courbe Yuzu, sans sortir du cadre
+      const k = box.clientWidth / 640, tw = tip.offsetWidth, th = tip.offsetHeight;
+      const tx = clamp(x * k + 16, 0, box.clientWidth - tw), tx2 = x * k + 16 + tw > box.clientWidth ? x * k - 16 - tw : tx;
+      tip.style.transform = `translate3d(${clamp(tx2, 0, box.clientWidth - tw).toFixed(1)}px, ${clamp(Math.min(ly, oy) * k - th - 14, 0, 9999).toFixed(1)}px, 0)`;
+    }
+    const prog = { v: 0 };
+    const M = mobile();
+    gsap.to(prog, {
+      v: 1, ease: 'none',
+      scrollTrigger: M
+        ? { id: 'curve', trigger: '.curve__card', start: 'top 78%', end: 'bottom 72%', scrub: .6 }
+        : { id: 'curve', trigger: '.curve', start: 'top top', end: '+=110%', pin: true, scrub: .6, anticipatePin: 1 },
+      onUpdate: () => { reveal = X0 + (X1 - X0) * clamp((prog.v - (M ? 0 : .06)) / (M ? 1 : .84), 0, 1); draw(); },
+    });
+    if (!isTouch) {
+      box.addEventListener('pointermove', e => { const r = box.getBoundingClientRect(); hover = clamp((e.clientX - r.left) / r.width * 640, X0, X1); draw(); });
+      box.addEventListener('pointerleave', () => { hover = null; draw(); });
+    }
+    addEventListener('resize', draw);
+    gsap.from('.curve__copy > *', { y: 50, opacity: 0, duration: 1, ease: 'power3.out', stagger: .08, scrollTrigger: { trigger: '.curve', start: 'top 70%' } });
+    gsap.from('.curve__card', { y: 60, opacity: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '.curve', start: 'top 65%' } });
+    draw();
   }
 
   /* ==========================================================================
@@ -690,7 +726,7 @@
     lenis.on('scroll', l => {
       const y = l.scroll, H = innerHeight;
       // la barre reste discrète : jamais pendant les grandes animations ni sur la fiche produit
-      const inPin = ['pain', 'inside', 'flavors'].some(id => { const t = ScrollTrigger.getById(id); return t && y > t.start - H * .45 && y < t.end + H * .2; });
+      const inPin = ['pain', 'inside', 'curve', 'flavors'].some(id => { const t = ScrollTrigger.getById(id); return t && y > t.start - H * .45 && y < t.end + H * .2; });
       const on = y > H * .5 && !inPin && y < offerTopCache - H * .8;
       if (on !== ctaOn) { ctaOn = on; gsap.to(cta, { yPercent: on ? 0 : 180, duration: .8, ease: 'expo.out', overwrite: 'auto' }); }
       hud.classList.toggle('is-away', y > H * .35);
@@ -852,14 +888,14 @@
     function waypoints() {
       const st = id => ScrollTrigger.getById(id);
       const H = innerHeight;
-      const chart = $('.curve__chart');
       const pain = st('pain'), P = q => pain.start + (pain.end - pain.start) * q;
       return [
         { y: pain.start, dur: 1.6, hold: .15 },
         { y: P(OPEN_AT + .025), dur: 5.4, hold: .9 },   // pause sur le "pschhht"
         { y: pain.end, dur: 1.5, hold: .1 },
         { y: st('inside').end, dur: 6.5, hold: .7 },
-        { y: docTop('.curve__chart') + chart.offsetHeight - H * .78, dur: 3.6, hold: .8 },
+        { y: st('curve').start, dur: 2, hold: .1 },
+        { y: st('curve').end, dur: 4.6, hold: .9 },   // le curseur balaie les 4 heures
         { y: st('flavors').start, dur: 1.8, hold: .2 },
         { y: st('flavors').end, dur: 7.5, hold: .3 },
         { y: docTop('.proof__head') - H * .14, dur: 2.6, hold: .9 },

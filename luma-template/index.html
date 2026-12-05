@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://api.fontshare.com">
   <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
   <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=8">
+  <link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
 
@@ -146,22 +146,51 @@
 
     <!-- 4. LA COURBE -->
     <section class="curve" id="courbe">
-      <div class="curve__head">
-        <h2>Pas de pic.<br>Pas de <em>crash.</em></h2>
-      </div>
-      <div class="curve__chart">
-        <svg viewBox="0 0 1000 420" class="chart" id="chart" aria-label="Énergie dans le temps : energy drink classique contre Yuzu">
-          <g class="chart__grid">
-            <line x1="0" y1="380" x2="1000" y2="380"/>
-            <text x="0" y="412">0 h</text><text x="240" y="412">1 h</text><text x="480" y="412">2 h</text><text x="720" y="412">3 h</text><text x="950" y="412">4 h</text>
-          </g>
-          <path class="chart__other" d="M0,330 C70,320 90,60 160,52 C230,46 250,300 330,350 C400,392 470,372 560,365 C700,356 850,362 1000,360"/>
-          <path class="chart__luma" d="M0,330 C80,322 120,170 220,160 C380,146 700,150 820,160 C900,168 950,230 1000,260"/>
-          <g class="chart__tag chart__tag--peak"><circle cx="160" cy="52" r="7"/><text x="180" y="44">Pic</text></g>
-          <g class="chart__tag chart__tag--crash"><circle cx="330" cy="350" r="7"/><text x="345" y="336">Crash</text></g>
-          <g class="chart__tag chart__tag--luma"><circle cx="560" cy="150" r="9"/><text x="560" y="118" text-anchor="middle">Yuzu</text></g>
-        </svg>
-        <div class="chart__legend"><span class="lg lg--luma">Yuzu</span><span class="lg lg--other">Energy drink classique</span></div>
+      <div class="curve__wrap">
+        <div class="curve__copy">
+          <p class="curve__kicker">Énergie sur 4 heures</p>
+          <h2>Pas de pic.<br>Pas de <em>crash.</em></h2>
+          <p class="curve__txt">80 mg de caféine du thé vert et de la L-théanine&nbsp;: l'énergie monte en douceur et reste stable, sans la descente des boissons sucrées.</p>
+          <ul class="curve__stats">
+            <li><b>4 h</b><span>d'énergie stable</span></li>
+            <li><b>0 g</b><span>de sucre ajouté</span></li>
+            <li><b>0</b><span>coup de barre</span></li>
+          </ul>
+        </div>
+        <div class="curve__card">
+          <div class="curve__cardhead">
+            <span>Niveau d'énergie ressenti</span>
+            <div class="chart__legend"><span class="lg lg--luma">Yuzu</span><span class="lg lg--other">Energy drink sucré</span></div>
+          </div>
+          <div class="chart__box">
+            <svg viewBox="0 0 640 340" class="chart" id="chart" aria-label="Énergie sur 4 heures : energy drink sucré (pic puis crash) contre Yuzu (énergie stable)">
+              <defs>
+                <linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".32"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>
+                <clipPath id="chartClip"><rect id="chartClipRect" x="0" y="0" width="30" height="340"/></clipPath>
+              </defs>
+              <g class="chart__grid">
+                <line x1="30" y1="50" x2="610" y2="50"/><line x1="30" y1="112" x2="610" y2="112"/><line x1="30" y1="175" x2="610" y2="175"/><line x1="30" y1="237" x2="610" y2="237"/>
+                <line class="chart__base" x1="30" y1="300" x2="610" y2="300"/>
+                <text x="30" y="328">0 h</text><text x="175" y="328" text-anchor="middle">1 h</text><text x="320" y="328" text-anchor="middle">2 h</text><text x="465" y="328" text-anchor="middle">3 h</text><text x="610" y="328" text-anchor="end">4 h</text>
+              </g>
+              <g clip-path="url(#chartClip)">
+                <path class="chart__area" d="M30,280 C82,276 112,134 176,127 C262,119 468,117 540,123 C576,127 596,139 610,150 L610,300 L30,300 Z"/>
+                <path class="chart__other" d="M30,280 C60,275 76,62 102,58 C130,54 152,252 200,285 C236,308 300,290 380,284 C470,278 540,282 610,280"/>
+                <path class="chart__luma" d="M30,280 C82,276 112,134 176,127 C262,119 468,117 540,123 C576,127 596,139 610,150"/>
+              </g>
+              <g class="chart__tag chart__tag--peak"><circle cx="102" cy="58" r="5"/><text x="116" y="47">Pic de sucre</text></g>
+              <g class="chart__tag chart__tag--crash"><circle cx="200" cy="285" r="5"/><text x="214" y="271">Crash</text></g>
+              <line class="chart__cursor" id="chartCursor" x1="30" x2="30" y1="34" y2="300"/>
+              <circle class="chart__dot chart__dot--other" id="dotOther" cx="30" cy="280" r="5"/>
+              <circle class="chart__dot chart__dot--luma" id="dotLuma" cx="30" cy="280" r="7"/>
+            </svg>
+            <div class="chart__tip" id="chartTip">
+              <b id="tipT">0 h 00</b>
+              <span><i class="tip--luma"></i>Yuzu<em id="tipY">8 %</em></span>
+              <span><i class="tip--other"></i>Sucré<em id="tipO">8 %</em></span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -408,6 +437,6 @@
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
   <script src="js/can3d.js?v=8"></script>
-  <script src="js/main.js?v=8"></script>
+  <script src="js/main.js?v=9"></script>
 </body>
 </html>

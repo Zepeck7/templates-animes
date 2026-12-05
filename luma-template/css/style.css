@@ -309,22 +309,43 @@ em { font-style: normal; color: var(--accent); }
 /* ==========================================================================
    4. LA COURBE
    ========================================================================== */
-.curve { position: relative; padding: 20vh var(--pad) 18vh; }
-.curve__head h2 { font-family: var(--display); font-weight: 600; font-size: clamp(2.6rem, 6.6vw, 7rem); line-height: .95; letter-spacing: -.045em; }
-.curve__chart { margin-top: 8vh; }
-.chart { width: 100%; height: auto; overflow: visible; }
-.chart__grid line { stroke: rgba(243, 239, 230, .12); stroke-width: 2; }
-.chart__grid text { fill: var(--muted); font: 500 15px var(--body); }
-.chart__other { fill: none; stroke: rgba(243, 239, 230, .34); stroke-width: 4; stroke-linecap: round; }
-.chart__luma { fill: none; stroke: var(--accent); stroke-width: 9; stroke-linecap: round; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 60%, transparent)); }
-.chart__tag circle { fill: var(--ink); stroke: rgba(243, 239, 230, .6); stroke-width: 3; }
-.chart__tag text { fill: var(--cream); font: 600 20px var(--body); }
-.chart__tag--luma circle { stroke: var(--accent); fill: var(--accent); }
-.chart__tag--luma text { fill: var(--accent); font: 700 22px var(--display); letter-spacing: .01em; }
-.chart__legend { display: flex; gap: 1.6rem; margin-top: 2.2rem; font-size: .92rem; color: var(--muted); }
-.lg::before { content: ''; display: inline-block; width: 26px; height: 4px; border-radius: 4px; margin-right: .6rem; vertical-align: middle; }
+.curve { position: relative; padding: 20vh var(--pad) 16vh; }
+.curve__wrap { display: grid; grid-template-columns: minmax(300px, .78fr) 1.22fr; gap: 5vw; align-items: center; }
+.curve__kicker { font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.curve__copy h2 { margin-top: .8rem; font-family: var(--display); font-weight: 600; font-size: clamp(2.6rem, 5vw, 5.6rem); line-height: .95; letter-spacing: -.045em; }
+.curve__copy h2 em { font-style: normal; color: var(--accent); }
+.curve__txt { margin-top: 1.4rem; max-width: 30rem; font-size: 1.02rem; line-height: 1.6; color: var(--muted); }
+.curve__stats { list-style: none; display: flex; gap: 2.2rem; margin-top: 2.2rem; }
+.curve__stats b { display: block; font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spacing: -.04em; }
+.curve__stats span { font-size: .82rem; color: var(--muted); }
+.curve__card { padding: 22px 24px 18px; border-radius: 28px; background: linear-gradient(180deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .02)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), inset 0 0 0 1px rgba(255, 255, 255, .07), 0 40px 80px -40px rgba(0, 0, 0, .8); }
+.curve__cardhead { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; font-size: .9rem; font-weight: 600; }
+.chart__legend { display: flex; gap: 1.2rem; font-size: .8rem; font-weight: 500; color: var(--muted); }
+.lg::before { content: ''; display: inline-block; width: 18px; height: 3px; border-radius: 3px; margin-right: .5rem; vertical-align: middle; }
 .lg--luma::before { background: var(--accent); }
-.lg--other::before { background: rgba(243, 239, 230, .34); }
+.lg--other::before { background: rgba(243, 239, 230, .4); }
+.chart__box { position: relative; margin-top: 10px; }
+.chart { display: block; width: 100%; height: auto; overflow: visible; color: var(--accent); }
+.chart__grid line { stroke: rgba(243, 239, 230, .07); stroke-width: 1; stroke-dasharray: 3 6; }
+.chart__grid .chart__base { stroke: rgba(243, 239, 230, .16); stroke-dasharray: none; }
+.chart__grid text { fill: var(--muted); font: 500 12px var(--body); }
+.chart__area { fill: url(#chartFill); }
+.chart__other { fill: none; stroke: rgba(243, 239, 230, .38); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1 7; }
+.chart__luma { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
+.chart__tag { opacity: 0; transition: opacity .35s; }
+.chart__tag.is-on { opacity: 1; }
+.chart__tag circle { fill: var(--ink); stroke: rgba(243, 239, 230, .55); stroke-width: 2; }
+.chart__tag text { fill: rgba(243, 239, 230, .7); font: 600 12px var(--body); }
+.chart__cursor { stroke: rgba(243, 239, 230, .28); stroke-width: 1; stroke-dasharray: 2 4; }
+.chart__dot--luma { fill: var(--accent); stroke: var(--ink); stroke-width: 3; }
+.chart__dot--other { fill: var(--ink); stroke: rgba(243, 239, 230, .7); stroke-width: 2; }
+.chart__tip { position: absolute; top: 0; left: 0; display: flex; flex-direction: column; gap: .2rem; min-width: 128px; padding: .6rem .75rem; border-radius: 14px; background: rgba(20, 20, 18, .92); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), 0 14px 30px -12px rgba(0, 0, 0, .7); font-size: .76rem; color: var(--muted); pointer-events: none; will-change: transform; }
+.chart__tip b { color: var(--cream); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.chart__tip span { display: flex; align-items: center; gap: .4rem; }
+.chart__tip em { margin-left: auto; padding-left: .8rem; font-style: normal; font-weight: 700; color: var(--cream); font-variant-numeric: tabular-nums; }
+.chart__tip i { width: 8px; height: 8px; border-radius: 50%; }
+.tip--luma { background: var(--accent); }
+.tip--other { background: rgba(243, 239, 230, .5); }
 
 /* ==========================================================================
    BANDEAU
@@ -675,13 +696,14 @@ em { font-style: normal; color: var(--accent); }
   .stat--r1 { top: auto; bottom: 26vh; }
   .stat--r2 { top: auto; bottom: 8vh; }
   .curve { padding-top: 16vh; }
-  .curve__chart { margin: 6vh -8px 0; }
-  .chart__grid text { font-size: 34px; }
-  .chart__tag text { font-size: 44px; }
-  .chart__tag--luma text { font-size: 50px; }
-  .chart__tag circle { r: 12; }
-  .chart__luma { stroke-width: 16; }
-  .chart__other { stroke-width: 8; }
+  .curve__wrap { grid-template-columns: 1fr; gap: 6vh; }
+  .curve__stats { gap: 1.4rem; }
+  .curve__stats b { font-size: 1.6rem; }
+  .curve__card { margin: 0 -8px; padding: 16px 14px 12px; border-radius: 22px; }
+  .chart__grid text { font-size: 22px; }
+  .chart__tag text { font-size: 22px; }
+  .chart__luma { stroke-width: 6; }
+  .chart__other { stroke-width: 4; }
   .flavors__info { bottom: 12vh; }
   .flavors__dots { bottom: 6vh; left: var(--pad); right: auto; }
   .rv { grid-template-columns: 1fr; gap: 2.4rem; margin-top: 9vh; }
