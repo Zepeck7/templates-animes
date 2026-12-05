@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Boutique | Yuzu</title>
+  <meta name="description" content="Tous les packs Yuzu : yuzu, pamplemousse rose, citron vert, pack découverte et abonnement. Zéro sucre, livraison offerte dès 30 €.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23e4ef3d'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=16">
+  <link rel="stylesheet" href="css/shop.css?v=1">
+</head>
+<body class="page-shop">
+
+  <!-- Icônes (sprite SVG) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.6-3.8 4.4-5.6 7.5-5.6s5.9 1.8 7.5 5.6"/></symbol>
+      <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.2 8h13.6l-1 12.5H6.2L5.2 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2.5 6.5h11v9.5h-11zM13.5 10h4.2l3 3.2V16h-7.2"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></symbol>
+      <symbol id="i-return" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4.5 3.8v4h4"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19 13 11"/></symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- EN-TÊTE -->
+  <header class="site-header is-scrolled" id="nav">
+    <div class="announce">
+      <div class="announce__track">
+        <p>Livraison offerte dès 30 €</p>
+        <p>Commandé avant 17 h, expédié le jour même</p>
+        <p>Satisfait ou remboursé pendant 30 jours</p>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="icon-btn nav__burger" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
+      <nav class="nav__links" aria-label="Navigation principale">
+        <a href="boutique.html" aria-current="page">Boutique</a>
+        <a href="index.html#gouts">Goûts</a>
+        <a href="index.html#dedans">Ingrédients</a>
+      </nav>
+      <a href="index.html" class="nav__logo" aria-label="Accueil">yuzu<i></i></a>
+      <div class="nav__right">
+        <nav class="nav__links" aria-label="Aide">
+          <a href="index.html#avis">Avis</a>
+          <a href="index.html#faq">FAQ</a>
+        </nav>
+        <button class="icon-btn nav__hide-sm" type="button" aria-label="Rechercher"><svg><use href="#i-search"/></svg></button>
+        <button class="icon-btn nav__hide-sm" type="button" aria-label="Mon compte"><svg><use href="#i-user"/></svg></button>
+        <button class="icon-btn cart-btn" id="cartBtn" type="button" aria-label="Panier"><svg><use href="#i-bag"/></svg><span class="cart-btn__n" id="cartCount">0</span></button>
+      </div>
+    </div>
+    <div class="menu" id="menu">
+      <a href="boutique.html">Boutique</a>
+      <a href="index.html#gouts">Goûts</a>
+      <a href="index.html#dedans">Ingrédients</a>
+      <a href="index.html#avis">Avis</a>
+      <a href="index.html#faq">FAQ</a>
+    </div>
+  </header>
+
+  <main class="shop">
+    <div class="shop__head">
+      <div>
+        <p class="shop__crumbs"><a href="index.html">Accueil</a><span>/</span>Boutique</p>
+        <h1 class="shop__title">Boutique</h1>
+      </div>
+      <p class="shop__intro">Boissons énergisantes pétillantes, zéro sucre, caféine du thé vert. Canettes de 330&nbsp;ml, livraison offerte dès 30&nbsp;€.</p>
+    </div>
+
+    <div class="shop__bar">
+      <div class="chips" role="tablist" aria-label="Filtrer les produits">
+        <button class="chip is-on" type="button" role="tab" aria-selected="true" data-filter="all">Tout</button>
+        <button class="chip" type="button" role="tab" aria-selected="false" data-filter="single">Un seul goût</button>
+        <button class="chip" type="button" role="tab" aria-selected="false" data-filter="mix">Pack découverte</button>
+        <button class="chip" type="button" role="tab" aria-selected="false" data-filter="sub">Abonnement</button>
+      </div>
+      <div class="shop__tools">
+        <span class="shop__count" id="shopCount">5 produits</span>
+        <label class="sort"><span>Trier</span>
+          <select id="sort">
+            <option value="pop">Populaires</option>
+            <option value="asc">Prix croissant</option>
+            <option value="desc">Prix décroissant</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <ul class="shop__grid" id="grid"></ul>
+
+    <ul class="shop__trust">
+      <li><svg><use href="#i-truck"/></svg><div><b>Expédié sous 24 h</b><span>Commandé avant 17 h, parti le jour même. Livré en 2 à 3 jours ouvrés.</span></div></li>
+      <li><svg><use href="#i-return"/></svg><div><b>30 jours pour changer d'avis</b><span>Remboursé même si les canettes sont ouvertes.</span></div></li>
+      <li><svg><use href="#i-lock"/></svg><div><b>Paiement sécurisé</b><span>Carte, Apple Pay, PayPal, ou en 3× sans frais.</span></div></li>
+    </ul>
+  </main>
+
+  <footer class="sfoot">
+    <div class="sfoot__top">
+      <div class="sfoot__brand">
+        <a href="index.html" class="nav__logo" aria-label="Accueil">yuzu<i></i></a>
+        <p>Boisson énergisante pétillante, zéro sucre.</p>
+      </div>
+      <div class="sfoot__cols">
+        <div><h4>Boutique</h4><a href="boutique.html">Tous les produits</a><a href="boutique.html?filtre=mix">Pack découverte</a><a href="boutique.html?filtre=sub">Abonnement</a></div>
+        <div><h4>Aide</h4><a href="index.html#faq">FAQ</a><a href="index.html#faq">Livraison</a><a href="index.html#faq">Retours</a></div>
+        <div><h4>La marque</h4><a href="index.html#dedans">Ingrédients</a><a href="index.html#avis">Avis clients</a><a href="index.html">Notre histoire</a></div>
+      </div>
+    </div>
+    <div class="sfoot__bot">
+      <p>© 2026 Yuzu · Marque fictive, site de démonstration</p>
+      <p><a href="#">Mentions légales</a><a href="#">CGV</a><a href="#">Confidentialité</a></p>
+    </div>
+  </footer>
+
+  <div class="cart" id="cart" aria-hidden="true">
+    <div class="cart__scrim" data-close></div>
+    <aside class="cart__panel" role="dialog" aria-modal="true" aria-label="Panier" data-lenis-prevent>
+      <header class="cart__head">
+        <h3>Panier <span id="cartN">(0)</span></h3>
+        <button class="icon-btn" type="button" data-close aria-label="Fermer le panier"><svg><use href="#i-close"/></svg></button>
+      </header>
+      <div class="cart__ship">
+        <p id="shipMsg">Plus que 30,00 € pour la livraison offerte</p>
+        <div class="cart__bar"><i id="shipBar"></i></div>
+      </div>
+      <div class="cart__body">
+        <ul class="cart__items" id="cartItems"></ul>
+        <p class="cart__empty" id="cartEmpty">Ton panier est vide.</p>
+        <div class="cart__upsell" id="cartUpsell"></div>
+      </div>
+      <footer class="cart__foot">
+        <div class="cart__total"><span>Sous-total</span><b id="cartTotal">0,00 €</b></div>
+        <p class="cart__note">Taxes incluses. Frais de port calculés à l'étape suivante.</p>
+        <button class="btn btn--buy btn--full" id="checkoutBtn" type="button"><span class="btn__spin" aria-hidden="true"></span><svg class="btn__ico"><use href="#i-lock"/></svg><span class="btn__lbl">Paiement sécurisé</span></button>
+        <div class="pay" aria-label="Moyens de paiement"><span title="CB"><svg viewBox="0 0 38 24" role="img" aria-label="CB"><defs><linearGradient id="pcb3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#25b6a0"/><stop offset=".5" stop-color="#1c78b8"/><stop offset="1" stop-color="#1b3a80"/></linearGradient></defs><rect x="6.5" y="4.5" width="25" height="15" rx="2.6" fill="url(#pcb3)"/><text x="19" y="15.3" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="8.6" fill="#fff">CB</text></svg></span><span title="Visa"><svg viewBox="0 0 38 24" role="img" aria-label="Visa"><text x="19" y="15.9" text-anchor="middle" font-family="'Arial Black', Arial, Helvetica, sans-serif" font-weight="900" font-style="italic" font-size="10.2" letter-spacing="-.2" fill="#1434cb">VISA</text></svg></span><span title="Mastercard"><svg viewBox="0 0 38 24" role="img" aria-label="Mastercard"><circle cx="15" cy="12" r="7.2" fill="#eb001b"/><circle cx="23" cy="12" r="7.2" fill="#f79e1b"/><path d="M19 6.013A7.2 7.2 0 0 1 19 17.987A7.2 7.2 0 0 1 19 6.013Z" fill="#ff5f00"/></svg></span><span title="Apple Pay"><svg viewBox="0 0 38 24" role="img" aria-label="Apple Pay"><path transform="translate(3.6 4.4) scale(.6)" d="M16.37 12.6c-.02-2.13 1.74-3.15 1.82-3.2-1-1.45-2.54-1.65-3.08-1.67-1.31-.13-2.56.77-3.22.77-.67 0-1.69-.75-2.78-.73-1.43.02-2.75.83-3.49 2.11-1.49 2.58-.38 6.4 1.07 8.49.71 1.02 1.55 2.17 2.66 2.13 1.07-.04 1.47-.69 2.76-.69 1.29 0 1.65.69 2.78.67 1.15-.02 1.88-1.04 2.58-2.07.81-1.19 1.15-2.34 1.17-2.4-.03-.01-2.24-.86-2.27-3.41zM14.25 6.34c.59-.71.99-1.7.88-2.69-.85.03-1.88.57-2.49 1.28-.55.63-1.03 1.64-.9 2.61.95.07 1.92-.48 2.51-1.2z" fill="#000"/><text x="24.6" y="15.6" text-anchor="middle" font-family="-apple-system, 'SF Pro Text', 'Segoe UI', Arial, sans-serif" font-weight="600" font-size="9.2" fill="#000">Pay</text></svg></span><span title="PayPal"><svg viewBox="0 0 38 24" role="img" aria-label="PayPal"><text x="19" y="15.2" text-anchor="middle" font-family="Verdana, 'DejaVu Sans', Arial, sans-serif" font-weight="700" font-style="italic" font-size="7.4" letter-spacing="-.3"><tspan fill="#003087">Pay</tspan><tspan fill="#009cde">Pal</tspan></text></svg></span></div>
+      </footer>
+    </aside>
+  </div>
+
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="js/cart.js?v=1"></script>
+  <script src="js/shop.js?v=1"></script>
+</body>
+</html>
