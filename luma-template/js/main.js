@@ -1220,6 +1220,12 @@
 
     await loading;
     if (lenis.scroll > 2) { window.scrollTo(0, 0); lenis.scrollTo(0, { immediate: true, force: true }); ScrollTrigger.update(); }
+    // arrivée depuis la boutique : index.html#avis, ou index.html?gout=1&format=2#offre (fiche produit déjà réglée)
+    const gq = parseInt(params.get('gout'), 10), fq = parseInt(params.get('format'), 10);
+    if (FLAVORS[gq]) setTheme(gq, true);
+    if (PACKS[fq]) { sel.pack = fq; renderPdp(); }
+    const target = !params.has('reel') && location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (target) { lenis.scrollTo(target, { immediate: true, force: true }); ScrollTrigger.update(); }
     loaderOut();
     gsap.delayedCall(.55, () => heroTl.play());
     lenis.start();

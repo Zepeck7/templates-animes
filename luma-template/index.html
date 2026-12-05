@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://api.fontshare.com">
   <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
   <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=15">
+  <link rel="stylesheet" href="css/style.css?v=16">
 </head>
 <body>
 
@@ -62,7 +62,7 @@
     <div class="nav">
       <button class="icon-btn nav__burger" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
       <nav class="nav__links" aria-label="Navigation principale">
-        <a href="#offre" data-scroll>Boutique</a>
+        <a href="boutique.html">Boutique</a>
         <a href="#gouts" data-scroll>Goûts</a>
         <a href="#dedans" data-scroll>Ingrédients</a>
       </nav>
@@ -78,7 +78,7 @@
       </div>
     </div>
     <div class="menu" id="menu">
-      <a href="#offre" data-scroll>Boutique</a>
+      <a href="boutique.html">Boutique</a>
       <a href="#gouts" data-scroll>Goûts</a>
       <a href="#dedans" data-scroll>Ingrédients</a>
       <a href="#avis" data-scroll>Avis</a>
@@ -110,7 +110,7 @@
         <div class="hero__cta">
           <p class="hero__sub">Boisson énergisante pétillante au yuzu.<br>Caféine naturelle du thé vert, 30 kcal.</p>
           <div class="hero__btns">
-            <a href="#offre" class="btn btn--glass" data-scroll>Acheter maintenant <svg class="btn__ico"><use href="#i-arrow"/></svg></a>
+            <a href="boutique.html" class="btn btn--glass">Acheter maintenant <svg class="btn__ico"><use href="#i-arrow"/></svg></a>
             <a href="#gouts" class="btn btn--line" data-scroll>Les 3 goûts</a>
           </div>
           <p class="hero__from">À partir de 1,87 € la canette</p>
@@ -203,7 +203,7 @@
         <span class="offer__sticker">Best-seller</span>
       </div>
       <div class="pdp" id="pdp">
-        <p class="pdp__crumbs"><a href="#top" data-scroll>Accueil</a><span>/</span>Boutique<span>/</span>Packs</p>
+        <p class="pdp__crumbs"><a href="#top" data-scroll>Accueil</a><span>/</span><a href="boutique.html">Boutique</a><span>/</span>Packs</p>
         <p class="pdp__rating"><span class="stars__icons">★★★★★</span><b>4,8</b><a href="#avis" data-scroll>2 318 avis</a></p>
         <h2 class="pdp__title">Pack découverte</h2>
         <p class="pdp__sub">Boisson énergisante pétillante · zéro sucre · canettes de 330 ml</p>
@@ -331,7 +331,7 @@
             <p class="news__ok" id="newsOk" role="status"></p>
           </div>
           <nav class="ftb__cols" aria-label="Plan du site">
-            <div><h4>Boutique</h4><a href="#offre" data-scroll>Pack découverte</a><a href="#gouts" data-scroll>Les goûts</a><a href="#offre" data-scroll>Abonnement</a></div>
+            <div><h4>Boutique</h4><a href="boutique.html">Tous les produits</a><a href="boutique.html?filtre=mix">Pack découverte</a><a href="boutique.html?filtre=sub">Abonnement</a></div>
             <div><h4>Aide</h4><a href="#faq" data-scroll>FAQ</a><a href="#faq" data-scroll>Livraison</a><a href="#faq" data-scroll>Retours</a></div>
             <div><h4>La marque</h4><a href="#dedans" data-scroll>Ingrédients</a><a href="#avis" data-scroll>Avis clients</a><a href="#top" data-scroll>Notre histoire</a></div>
           </nav>
@@ -380,6 +380,7 @@
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
   <script src="js/can3d.js?v=10"></script>
-  <script src="js/main.js?v=15"></script>
+  <script src="js/cart.js?v=1"></script>
+  <script src="js/main.js?v=16"></script>
 </body>
 </html>
