@@ -14,6 +14,7 @@
   --pamp: #ff5d8f;
   --citron: #79e05a;
   --accent: #e4ef3d;              /* change avec le goût (JS) */
+  --accent-ink: #13301b;          /* encre de l'étiquette du goût (JS) */
   --display: 'Clash Display', 'Arial Black', system-ui, sans-serif;
   --body: 'Satoshi', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --pad: clamp(20px, 4vw, 64px);
@@ -126,6 +127,8 @@ em { font-style: normal; color: var(--accent); }
 .fx { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
 .fx--back { z-index: 2; }
 .fx--front { z-index: 4; }
+/* pluie de mini canettes des avis : un calque derrière le compteur, un devant tout (js : initProof) */
+.rain { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .spr { position: absolute; left: 50%; top: 50%; will-change: transform; user-select: none; }
 .spr__in { will-change: transform; }
 .spr img { width: 100%; height: auto; -webkit-user-drag: none; }
@@ -250,11 +253,17 @@ em { font-style: normal; color: var(--accent); }
 .hero__from { font-size: .8rem; color: var(--muted); }
 .hero__tags { position: absolute; top: calc(var(--head-h) + 22px); right: var(--pad); display: flex; gap: .5rem; list-style: none; }
 .hero__tags li {
-  display: flex; align-items: center; gap: .45rem; padding: .45rem .85rem .45rem .7rem; border-radius: 999px; font-size: .78rem; color: rgba(243, 239, 230, .78);
-  background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1);
+  position: relative; overflow: hidden; isolation: isolate;
+  display: flex; align-items: center; gap: .5rem; padding: .52rem 1rem .5rem .78rem; border-radius: 999px;
+  font-family: var(--display); font-weight: 600; font-size: .84rem; letter-spacing: .012em; word-spacing: .1em; color: rgba(243, 239, 230, .92);
+  /* surface froide : un peu de métal brossé sous la buée */
+  background: linear-gradient(180deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, .04) 55%, rgba(255, 255, 255, .07));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13), inset 0 1px 0 rgba(255, 255, 255, .16), 0 6px 18px -10px rgba(0, 0, 0, .6);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
 .hero__tags svg { width: 15px; height: 15px; color: var(--accent); }
+/* condensation (js/mouille.js) : les gouttes sont posées SUR la pastille, comme sur l'étiquette de la canette */
+.hero__tags canvas.wet { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; z-index: 1; }
 
 /* ==========================================================================
    2. LE PROBLÈME
@@ -344,6 +353,41 @@ em { font-style: normal; color: var(--accent); }
 .chart__tip span { display: flex; align-items: center; gap: .4rem; }
 .chart__tip em { margin-left: auto; padding-left: .8rem; font-style: normal; font-weight: 700; color: var(--cream); font-variant-numeric: tabular-nums; }
 .chart__tip i { width: 8px; height: 8px; border-radius: 50%; }
+/* canettes-fusées : canvas posé sur le graphique (sprites de la vraie canette 3D) */
+.chart__cans { position: absolute; left: 0; top: 0; pointer-events: none; }
+.chart__box.has-cans .chart__dot { display: none; }
+.chart__tip { z-index: 2; }
+/* l'heure en roulette */
+.chart__tip #tipT { display: flex; align-items: center; height: 1.25em; line-height: 1.25em; }
+.chart__tip .odo { display: inline-block; height: 1.25em; overflow: hidden; }
+.chart__tip .odo__s { display: block; will-change: transform; }
+.chart__tip .odo__d { display: block; width: auto; height: 1.25em; border-radius: 0; font-style: normal; text-align: center; }
+.chart__tip .odo__h { display: inline; margin: 0 .3em 0 .22em; }
+/* « Pas de pic. » / « Pas de crash. » : lettres une à une */
+.curve__copy h2 .kl { display: block; position: relative; }
+.curve__copy h2 .ch { display: inline-block; transform-origin: 50% 100%; }
+.curve__copy h2 .ch--sp { white-space: pre; width: .24em; }
+/* le fil qui retient chaque lettre de « Pas de pic. » à sa ligne */
+.curve__copy h2 .kl--pic .ch { position: relative; }
+.curve__copy h2 .kl--pic .ch:not(.ch--sp)::after {
+  content: ''; position: absolute; left: 50%; top: calc(100% - .13em); width: 2px; margin-left: -1px; border-radius: 1px;
+  height: var(--rise, 0px); opacity: var(--tie, 0); background: linear-gradient(var(--accent), rgba(228, 239, 61, .2));
+}
+.kl__cube {
+  position: absolute; left: 0; bottom: .1em; width: .28em; height: .28em; border-radius: .05em; opacity: 0; pointer-events: none;
+  background: radial-gradient(circle at 28% 26%, rgba(255, 255, 255, .95) 0 9%, transparent 10%), linear-gradient(145deg, #fff 0%, #f3f0e8 50%, #d3cec1 100%);
+  box-shadow: inset -.025em -.03em .04em rgba(0, 0, 0, .2), inset .02em .02em .03em rgba(255, 255, 255, .9), 0 .05em .08em rgba(0, 0, 0, .45);
+}
+/* les chiffres : 4 h se remplit de jus, 0 g flotte, le coup de barre rebondit sur le 0 */
+.curve__stats b { position: relative; }
+.curve__stats b span { font-size: inherit; color: inherit; }
+.curve__stats .st-ch { display: inline-block; transform-origin: 50% 100%; }
+.curve__stats .st-sp { white-space: pre; width: .24em; }
+.curve__stats b.st-fill {   /* le jus monte dans « 4 h » ; sa surface reste plate (stable) */
+  background: linear-gradient(0deg, var(--accent) calc(var(--f, 0%) - 2.5%), #f8ffb0 calc(var(--f, 0%) - 2.5%), #f8ffb0 var(--f, 0%), var(--cream) var(--f, 0%));
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.curve__stats .st-bar { position: absolute; left: .04em; top: .27em; width: .6em; height: .1em; border-radius: .05em; background: rgba(243, 239, 230, .6); opacity: 0; pointer-events: none; }
 .tip--luma { background: var(--accent); }
 .tip--other { background: rgba(243, 239, 230, .5); }
 
@@ -377,61 +421,82 @@ em { font-style: normal; color: var(--accent); }
 .flavors__count { font-family: var(--display); font-weight: 500; font-size: 1rem; opacity: .7; margin-bottom: .6rem; }
 .flavors__desc { position: relative; height: 1.1em; font-family: var(--display); font-weight: 600; font-size: clamp(1.7rem, 3vw, 2.8rem); line-height: 1.1; letter-spacing: -.03em; }
 .flavors__desc p { position: absolute; left: 0; top: 0; white-space: nowrap; }
-.flavors__dots { position: absolute; right: var(--pad); bottom: 8vh; display: flex; gap: 10px; }
-.flavors__dots i { width: 44px; height: 5px; border-radius: 5px; background: rgba(13, 13, 12, .18); overflow: hidden; position: relative; }
-.flavors__dots i::after { content: ''; position: absolute; inset: 0; background: var(--ink); transform: scaleX(var(--p, 0)); transform-origin: left; }
+.flavors__dots { position: absolute; right: var(--pad); bottom: 7vh; display: flex; align-items: flex-end; gap: 12px; }
+/* jauges en canettes : le jus (couleur d'encre du goût) monte avec --p */
+.flavors__dots i { display: block; width: 22px; height: 40px; }
+.flavors__dots svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.flavors__dots .fd__in { fill: color-mix(in srgb, var(--ink) 9%, transparent); }
+.flavors__dots .fd__out { fill: none; stroke: var(--ink); stroke-width: 1.3; stroke-opacity: .55; stroke-linejoin: round; }
+.flavors__dots .fd__lid { stroke: var(--ink); stroke-width: 1; stroke-opacity: .45; stroke-linecap: round; }
+.flavors__dots .fd__liq { transform: translateY(calc((1 - var(--p, 0)) * 31.5px)); }
+.flavors__dots .fd__liq rect { fill: var(--ink); }
+.flavors__dots .fd__men { fill: none; stroke: rgba(255, 255, 255, .45); stroke-width: .9; }
+.flavors__dots .fd__b { fill: rgba(255, 255, 255, .55); animation: fdb 2.4s linear infinite; }
+.flavors__dots .fd__b:nth-child(4) { animation-duration: 3.1s; animation-delay: -1.2s; }
+.flavors__dots .fd__b:nth-child(5) { animation-duration: 2.7s; animation-delay: -.5s; }
+@keyframes fdb { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .9; } 100% { transform: translateY(-28px); opacity: 0; } }
 
 /* ==========================================================================
-   6. AVIS
+   6. AVIS — des mini canettes tombent dans la canette, qui déroule son étiquette :
+   les avis sont imprimés sur la bande (js : initRoll). Les tailles (--roll-h, --lh, --cw…)
+   sont calculées en JS depuis la taille de la canette à l'écran.
    ========================================================================== */
-.proof { position: relative; padding: 22vh 0 18vh; overflow-x: clip; }
-.proof__head { text-align: center; padding: 0 var(--pad); }
+.proof { position: relative; padding: 22vh 0 14vh; overflow-x: clip; }
+.proof__head { position: relative; z-index: 3; text-align: center; padding: 0 var(--pad); }
 .proof__big { font-family: var(--display); font-weight: 700; font-size: clamp(5rem, 17vw, 16rem); line-height: .82; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
-.proof__label { font-family: var(--display); font-weight: 500; font-size: clamp(1.4rem, 3vw, 2.7rem); letter-spacing: -.03em; margin: 1.2rem 0 1.4rem; }
-/* widget d'avis */
-.rv { display: grid; grid-template-columns: minmax(260px, 330px) 1fr; gap: 5vw; padding: 0 var(--pad); margin-top: 14vh; text-align: left; }
-.rv__sum { align-self: start; position: sticky; top: 120px; }
-.rv__kicker { font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.rv__note { display: flex; align-items: baseline; gap: .5rem; margin-top: .6rem; }
-.rv__note b { font-family: var(--display); font-weight: 700; font-size: 4.6rem; line-height: .9; letter-spacing: -.05em; }
-.rv__note span { font-size: 1.1rem; color: var(--muted); }
-.rv__stars { display: inline-block; margin-top: .5rem; font-size: 1.35rem; letter-spacing: 3px; color: transparent;
-  background: linear-gradient(90deg, var(--accent) var(--p), rgba(255, 255, 255, .16) var(--p)); -webkit-background-clip: text; background-clip: text; }
-.rv__count { font-size: .9rem; color: var(--muted); margin-top: .35rem; }
-.rv__dist { list-style: none; margin: 1.6rem 0 1.8rem; display: grid; gap: .55rem; }
-.rv__dist li { display: grid; grid-template-columns: 2.4rem 1fr 3rem; align-items: center; gap: .7rem; font-size: .82rem; color: var(--muted); }
-.rv__dist i { position: relative; height: 6px; border-radius: 6px; background: rgba(255, 255, 255, .08); overflow: hidden; }
-.rv__dist i::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: 6px; background: var(--accent); }
-.rv__dist em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
-.rv__bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.4rem; }
-.rv__filters { display: flex; gap: .5rem; flex-wrap: wrap; }
-.rv__chip { height: 38px; padding: 0 1rem; border-radius: 999px; font-size: .85rem; font-weight: 600; color: var(--cream); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); transition: background .3s, color .3s; }
-.rv__chip:hover { background: rgba(255, 255, 255, .06); }
-.rv__chip.is-on { background: var(--cream); color: var(--ink); box-shadow: none; }
-.rv__sort { font-size: .85rem; color: var(--muted); }
-.rv__sort b { color: var(--cream); font-weight: 600; }
-.rv__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
-.rcard { display: flex; flex-direction: column; padding: 22px 22px 18px; border-radius: 22px; background: rgba(255, 255, 255, .035); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
-.rcard[hidden] { display: none; }
-.rcard__top { display: flex; justify-content: space-between; align-items: center; }
-.rcard__stars { font-size: .95rem; letter-spacing: 2px; color: rgba(255, 255, 255, .16); }
-.rcard__stars b { font-weight: 400; color: var(--accent); }
-.rcard time { font-size: .78rem; color: var(--muted); }
-.rcard h4 { margin-top: .85rem; font-size: 1.02rem; font-weight: 700; line-height: 1.3; }
-.rcard p { margin-top: .4rem; font-size: .92rem; line-height: 1.55; color: rgba(243, 239, 230, .72); }
-.rcard__reply { margin-top: .9rem; padding: .7rem .9rem; border-radius: 14px; background: rgba(255, 255, 255, .05); font-size: .84rem; line-height: 1.5; color: var(--muted); }
-.rcard__reply b { display: block; color: var(--cream); font-weight: 700; font-size: .8rem; margin-bottom: .15rem; }
-.rcard__who { display: flex; align-items: center; gap: .65rem; margin-top: auto; padding-top: 1.1rem; }
-.rcard__who > i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, .08); font-style: normal; font-weight: 700; font-size: .74rem; }
-.rcard__who b { display: block; font-size: .88rem; font-weight: 700; }
-.rcard__who span { font-size: .76rem; color: var(--muted); }
-.rcard__who em { font-style: normal; color: #8fd88a; }
-.rcard__tag { margin-left: auto; padding: .2rem .6rem; border-radius: 999px; background: rgba(255, 255, 255, .06); font-size: .72rem; color: var(--muted); white-space: nowrap; }
-.rcard__foot { display: flex; align-items: center; gap: .6rem; margin-top: .9rem; padding-top: .8rem; border-top: 1px solid rgba(255, 255, 255, .07); font-size: .76rem; color: var(--muted); }
-.rcard__help { display: inline-flex; align-items: center; gap: .35rem; height: 28px; padding: 0 .7rem; border-radius: 999px; color: var(--cream); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); font-size: .76rem; transition: background .3s; }
-.rcard__help:hover { background: rgba(255, 255, 255, .06); }
-.rcard__help.is-on { background: var(--cream); color: var(--ink); }
-.rv__more { margin: 1.6rem auto 0; display: flex; }
+.proof__label { font-family: var(--display); font-weight: 500; font-size: clamp(1.4rem, 3vw, 2.7rem); letter-spacing: -.03em; margin: 1.2rem 0 0; }
+.roll { position: relative; height: var(--roll-h, 340px); margin-top: 5vh; }
+/* la bande suit la canette (position calculée à chaque image) : derrière elle, devant la page */
+.roll__band { position: fixed; left: 0; top: 0; z-index: 2; width: calc(100vw + 400px); height: var(--lh, 280px); transform-origin: 0 0;
+  visibility: hidden; color: var(--accent-ink, #13301b); outline: none; }
+.roll__band.is-on { visibility: visible; }
+.roll__shadow { position: absolute; inset: 0; pointer-events: none; clip-path: inset(-40px calc(100% - var(--len, 0px) + 6px) -90px -40px);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, .55), 0 8px 18px rgba(0, 0, 0, .35); }
+.roll__win { position: absolute; inset: 0; overflow: hidden; clip-path: inset(0 calc(100% - var(--len, 0px)) 0 0); background: var(--accent); }
+/* l'étiquette : filets d'encre en haut et en bas, un reste de courbure, l'ombre de la canette au départ */
+.roll__win::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, .5) var(--sil, 30px), rgba(0, 0, 0, .16) calc(var(--sil, 30px) + 46px), rgba(0, 0, 0, 0) calc(var(--sil, 30px) + 150px)),
+    linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 24%, rgba(0, 0, 0, 0) 68%, rgba(0, 0, 0, .16)); }
+.roll__win::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  border-top: var(--filet, 6px) solid var(--accent-ink, #13301b); border-bottom: var(--filet, 6px) solid var(--accent-ink, #13301b); }
+.roll__track { position: absolute; top: 0; bottom: 0; left: 0; display: flex; flex-direction: row-reverse; will-change: transform; }
+/* bout libre : le bord coupé du papier accroche la lumière */
+.roll__end { position: absolute; z-index: 3; top: 0; bottom: 0; left: -24px; width: 24px; transform: translateX(var(--len, 0px)); pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, .2) 70%, rgba(255, 255, 255, .55) 92%, rgba(255, 255, 255, .2)); }
+/* un avis = un morceau d'étiquette, séparé du suivant par une ligne de perforation */
+.rv-card, .rv-brand { flex: none; position: relative; font-size: var(--fs, 16px); }
+.rv-card::before, .rv-brand::before { content: ''; position: absolute; left: 0; top: calc(var(--filet, 6px) + 14px); bottom: calc(var(--filet, 6px) + 14px); width: 3px;
+  background: radial-gradient(circle at 1.5px 50%, color-mix(in srgb, var(--accent-ink, #13301b) 50%, transparent) 1.1px, transparent 1.6px) 0 0 / 3px 8px repeat-y; }
+.rv-card { width: var(--cw, 360px); display: flex; flex-direction: column; padding: calc(var(--filet, 6px) + 1.25em) 1.8em calc(var(--filet, 6px) + 1.05em); }
+.rv-card__top { display: flex; justify-content: space-between; align-items: center; font-size: .78em; }
+.rv-card__stars { font-size: 1.25em; letter-spacing: .12em; color: color-mix(in srgb, var(--accent-ink, #13301b) 24%, transparent); }
+.rv-card__stars b { font-weight: 400; color: var(--accent-ink, #13301b); }
+.rv-card time { opacity: .62; font-variant-numeric: tabular-nums; }
+.rv-card h4 { margin-top: .7em; font-family: var(--display); font-weight: 600; font-size: 1.14em; line-height: 1.18; letter-spacing: -.012em; }
+.rv-card p { margin-top: .5em; font-size: .86em; line-height: 1.45; opacity: .86;
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.rv-card__who { display: flex; align-items: center; gap: .45em; margin-top: auto; padding-top: .7em; font-size: .76em; white-space: nowrap; }
+.rv-card__who b { font-weight: 700; }
+.rv-card__who span { opacity: .7; }
+.rv-card__who em { margin-left: auto; display: inline-flex; align-items: center; gap: .45em; font-style: normal; font-weight: 600; color: inherit; }
+.rv-card__who em i { width: .78em; height: .78em; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--accent-ink, #13301b); }
+/* une fois par tour, le logo comme sur la canette */
+.rv-brand { width: var(--bw, 150px); display: flex; align-items: center; justify-content: center; gap: .7em; writing-mode: vertical-rl; transform: rotate(180deg);
+  padding: calc(var(--filet, 6px) + 1em) 0; }
+.rv-brand::before { left: auto; right: 0; }
+.rv-brand b { font-family: var(--display); font-weight: 700; font-size: 4.3em; line-height: .8; letter-spacing: -.04em; }
+.rv-brand span { font-size: .6em; font-weight: 600; letter-spacing: .3em; opacity: .8; }
+.roll__sum { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem 1.6rem; margin-top: 3.2vh; padding: 0 var(--pad) 0 var(--sum-x, var(--pad)); }
+.roll__note { display: flex; align-items: baseline; gap: .55rem; color: var(--muted); font-size: .95rem; }
+.roll__note b { font-family: var(--display); font-weight: 700; font-size: 2rem; line-height: 1; letter-spacing: -.04em; color: var(--cream); }
+.roll__stars { align-self: center; margin-right: .2rem; color: var(--accent); letter-spacing: 3px; font-size: 1.05rem; }
+/* sans WebGL : la bande est posée à plat et défile au doigt */
+.roll--flat { height: auto; margin: 5vh var(--pad) 0; }
+.roll--flat .roll__band { position: relative; visibility: visible; width: auto; transform: none !important; overflow-x: auto; scrollbar-width: none; }
+.roll--flat .roll__win { position: relative; height: 100%; clip-path: none; width: max-content; }
+.roll--flat .roll__track { position: relative; flex-direction: row; height: 100%; transform: none !important; }
+.roll--flat .roll__track [aria-hidden='true'], .roll--flat .roll__shadow, .roll--flat .roll__end { display: none; }
 
 /* ==========================================================================
    7. BOUTIQUE — fiche produit
@@ -522,8 +587,10 @@ em { font-style: normal; color: var(--accent); }
 .pdp__trust b { display: block; color: var(--ink); font-size: .8rem; }
 .pdp__trust svg { width: 19px; height: 19px; margin-top: 1px; color: var(--ink); }
 .pay { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: 1rem; }
-.pay span { padding: .22rem .5rem; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px var(--line-ink); font-size: .68rem; font-weight: 700; letter-spacing: .01em; color: rgba(13, 13, 12, .7); }
-.pay--dark span { background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); color: var(--muted); }
+/* logos des moyens de paiement, sur une petite carte blanche (même sur fond sombre : les marques restent lisibles) */
+.pay span { display: block; width: 44px; height: 28px; border-radius: 5px; background: #fff; box-shadow: inset 0 0 0 1px var(--line-ink); }
+.pay svg { display: block; width: 100%; height: 100%; }
+.pay--dark span { box-shadow: 0 1px 0 rgba(255, 255, 255, .06), 0 4px 12px rgba(0, 0, 0, .35); }
 .acc { margin-top: 1.2rem; }
 .acc details, .faq__list details { border-bottom: 1px solid var(--line-ink); }
 .acc summary, .faq__list summary {
@@ -555,32 +622,94 @@ em { font-style: normal; color: var(--accent); }
 .faq__list details p { padding: 0 3rem 1.5rem 0; color: var(--muted-ink); }
 
 /* ==========================================================================
-   FOOTER
+   PIED DE PAGE — la canette déroule son étiquette : le pied de page est imprimé dessus (js : initFoot).
+   Ordinateur : canette debout à gauche, la bande part vers la droite. Téléphone (.is-v) : canette
+   couchée en haut, la bande descend. Positions et tailles (--fx, --fy, --fw, --fh, --len…) en JS.
    ========================================================================== */
-.footer { position: relative; z-index: 5; padding: 12vh var(--pad) 26px; overflow: hidden; background: var(--ink); }
-.footer__top { display: grid; grid-template-columns: 1.1fr 1fr; gap: 6vw; }
-.news h3 { font-family: var(--display); font-weight: 600; font-size: clamp(1.7rem, 2.6vw, 2.5rem); line-height: 1.02; letter-spacing: -.035em; }
-.news p { color: var(--muted); margin-top: .7rem; max-width: 42ch; }
-.news__form { display: flex; gap: .5rem; margin-top: 1.4rem; max-width: 470px; }
+.footer { position: relative; z-index: 1; height: var(--fth, 100vh); overflow: hidden; background: var(--ink); }
+.ftb { position: absolute; left: var(--fx, 0px); top: var(--fy, 0px); width: var(--fw, 100%); height: var(--fh, 60vh);
+  visibility: hidden; color: var(--accent-ink, #13301b); font-size: var(--ffs, 15px); }
+.ftb.is-on { visibility: visible; }
+.ftb__shadow { position: absolute; inset: 0; pointer-events: none; clip-path: inset(-40px calc(100% - var(--len, 0px) + 6px) -90px -40px);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, .55), 0 8px 18px rgba(0, 0, 0, .35); }
+.ftb__win { position: absolute; inset: 0; overflow: hidden; clip-path: inset(0 calc(100% - var(--len, 0px)) 0 0); background: var(--accent); }
+/* l'étiquette : l'ombre de la canette au départ, un reste de courbure, les filets d'encre de la canette */
+.ftb__win::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, .5) var(--sil, 30px), rgba(0, 0, 0, .14) calc(var(--sil, 30px) + 40px), rgba(0, 0, 0, 0) calc(var(--sil, 30px) + 120px)),
+    linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 24%, rgba(0, 0, 0, 0) 68%, rgba(0, 0, 0, .16)); }
+.ftb__win::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  border-top: var(--filet, 6px) solid var(--accent-ink, #13301b); border-bottom: var(--filet, 6px) solid var(--accent-ink, #13301b); }
+/* bout libre : le bord coupé du papier accroche la lumière */
+.ftb__end { position: absolute; z-index: 3; top: 0; bottom: 0; left: -24px; width: 24px; transform: translateX(var(--len, 0px)); pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, .2) 70%, rgba(255, 255, 255, .55) 92%, rgba(255, 255, 255, .2)); }
+/* l'impression est attachée au bout libre : elle sort de derrière la canette avec la bande */
+.ftb__print { position: absolute; left: 0; top: 0; width: var(--fw, 100%); height: 100%; will-change: transform;
+  transform: translate3d(calc(var(--len, 0px) - var(--fw, 0px)), 0, 0);
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) var(--fbw, 160px); grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: 'news cols brand' 'row row brand'; padding: var(--filet, 6px) 0; }
+.ftb__news, .ftb__cols, .ftb__row, .ftb__brand { position: relative; min-width: 0; }
+/* perforations entre les morceaux d'étiquette, comme entre deux avis */
+.ftb__cols::before, .ftb__brand::before, .ftb__row::before { content: ''; position: absolute; pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent-ink, #13301b) 50%, transparent) 1.1px, transparent 1.6px) 0 0 / 3px 8px repeat-y; }
+.ftb__cols::before, .ftb__brand::before { left: 0; top: 1.4em; bottom: 1.4em; width: 3px; }
+.ftb__row::before { left: calc(var(--sil, 30px) + 2.2em); right: 2em; top: 0; height: 3px; background-size: 8px 3px; background-repeat: repeat-x; }
+.ftb__news { grid-area: news; display: flex; flex-direction: column; justify-content: center; padding: 1.4em 2.2em 1.1em calc(var(--sil, 30px) + 2.2em); }
+.news h3 { font-family: var(--display); font-weight: 600; font-size: 2.15em; line-height: 1; letter-spacing: -.035em; max-width: 13em; }
+.news p { margin-top: .65em; font-size: .94em; opacity: .78; max-width: 34em; }
+.news__form { display: flex; gap: .45em; margin-top: 1.2em; max-width: 27em; }
 .news__form input {
-  flex: 1; min-width: 0; padding: 0 1.2rem; border: 0; border-radius: 999px; font: inherit; color: var(--cream);
-  background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
+  flex: 1; min-width: 0; height: 3.1em; padding: 0 1.15em; border: 0; border-radius: 999px; font: inherit; color: var(--accent-ink, #13301b);
+  background: rgba(255, 255, 255, .38); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent-ink, #13301b) 28%, transparent);
 }
-.news__form input::placeholder { color: rgba(243, 239, 230, .45); }
-.news__form input:focus { outline: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45); }
-.news__ok { margin-top: .7rem; min-height: 1.4em; font-size: .88rem; color: #8fd88a; }
-.footer__cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
-.footer__cols h4 { font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 1rem; }
-.footer__cols a { display: block; padding: .3rem 0; font-size: .95rem; opacity: .85; transition: opacity .3s; }
-.footer__cols a:hover { opacity: 1; }
-.footer__word {
-  font-family: var(--display); font-weight: 700; font-size: 33vw; line-height: .8; letter-spacing: -.06em;
-  text-align: center; color: var(--cream); margin: 8vh 0 0 -.03em;
-}
-.footer__row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 5vh; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, .08); font-size: .8rem; color: var(--muted); }
-.footer__row .pay { margin: 0; }
-.footer__legal { display: flex; gap: 1.2rem; }
-.footer__legal a:hover { color: var(--cream); }
+.news__form input::placeholder { color: color-mix(in srgb, var(--accent-ink, #13301b) 58%, transparent); }
+.news__form input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--accent-ink, #13301b); }
+.news__form .btn { height: 3.1em; padding: 0 1.35em; font-size: 1em; background: var(--accent-ink, #13301b); color: var(--accent); }
+.news__form .btn:hover { background: var(--ink); }
+.news__ok { margin-top: .55em; min-height: 1.4em; font-size: .86em; font-weight: 700; }
+.ftb__cols { grid-area: cols; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2em; align-content: center; padding: 1.4em 2em; }
+.ftb__cols h4 { font-size: .72em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .62; margin-bottom: .9em; }
+.ftb__cols a { display: block; padding: .28em 0; font-size: .98em; font-weight: 600; line-height: 1.25; }
+.ftb__cols a:hover, .ftb__legal a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ftb__row { grid-area: row; display: flex; align-items: center; justify-content: space-between; gap: .8em 1.4em; flex-wrap: wrap;
+  padding: 1em 2em 1.1em calc(var(--sil, 30px) + 2.2em); font-size: .8em; }
+.ftb__row .pay { margin: 0; }
+.ftb__copy { opacity: .72; }
+.ftb__legal { display: flex; gap: 1.1em; font-weight: 600; }
+/* au bout de la bande, le logo comme sur la canette */
+.ftb__brand { grid-area: brand; display: flex; align-items: center; justify-content: center; gap: .6em; writing-mode: vertical-rl; transform: rotate(180deg); }
+.ftb__brand::before { left: auto; right: 0; }
+.ftb__brand b { font-family: var(--display); font-weight: 700; font-size: var(--fbs, 6em); line-height: .8; letter-spacing: -.04em; }
+.ftb__brand span { font-size: .62em; font-weight: 600; letter-spacing: .3em; opacity: .8; }
+/* téléphone : la canette est couchée en haut, la bande descend (ses filets passent sur les côtés) */
+.ftb.is-v .ftb__shadow { clip-path: inset(-40px -90px calc(100% - var(--len, 0px) + 6px) -90px); }
+.ftb.is-v .ftb__win { clip-path: inset(0 0 calc(100% - var(--len, 0px)) 0); }
+.ftb.is-v .ftb__win::before { background:
+    linear-gradient(180deg, rgba(0, 0, 0, .5) var(--sil, 30px), rgba(0, 0, 0, .14) calc(var(--sil, 30px) + 30px), rgba(0, 0, 0, 0) calc(var(--sil, 30px) + 90px)),
+    linear-gradient(90deg, rgba(0, 0, 0, .16), rgba(0, 0, 0, 0) 32%, rgba(255, 255, 255, 0) 76%, rgba(255, 255, 255, .2)); }
+.ftb.is-v .ftb__win::after { border: 0; border-left: var(--filet, 6px) solid var(--accent-ink, #13301b); border-right: var(--filet, 6px) solid var(--accent-ink, #13301b); }
+.ftb.is-v .ftb__end { top: -24px; bottom: auto; left: 0; right: 0; width: auto; height: 24px; transform: translateY(var(--len, 0px));
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, .2) 70%, rgba(255, 255, 255, .55) 92%, rgba(255, 255, 255, .2)); }
+.ftb.is-v .ftb__print { width: 100%; height: var(--fh, 100%); transform: translate3d(0, calc(var(--len, 0px) - var(--fh, 0px)), 0);
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); grid-template-areas: 'news' 'cols' 'row' 'brand';
+  padding: 0 var(--filet, 6px); }
+.ftb.is-v .ftb__news { padding: calc(var(--sil, 30px) + 1em) 1.25em 1em; }
+.ftb.is-v .news h3 { font-size: 1.55em; }
+.ftb.is-v .news p { font-size: .9em; }
+.ftb.is-v .news__form { margin-top: 1em; }
+.ftb.is-v .ftb__cols { gap: .7em; padding: 1.1em 1.25em; }
+.ftb.is-v .ftb__cols::before, .ftb.is-v .ftb__brand::before { top: 0; bottom: auto; left: 1.25em; right: 1.25em; width: auto; height: 3px; background-size: 8px 3px; background-repeat: repeat-x; }
+.ftb.is-v .ftb__row { flex-direction: column; align-items: flex-start; gap: .65em; padding: 1em 1.25em; }
+.ftb.is-v .ftb__row::before { left: 1.25em; right: 1.25em; }
+.ftb.is-v .ftb__row .pay span { width: 38px; height: 24px; }
+.ftb.is-v .ftb__brand { flex-direction: column; justify-content: center; gap: .45em; padding: 1em 0; writing-mode: horizontal-tb; transform: none; }
+/* sans WebGL : l'étiquette est posée à plat, déjà déroulée */
+.footer.is-flat { height: auto; padding: 10vh var(--pad); }
+.footer.is-flat .ftb { position: relative; left: auto; top: auto; width: auto; height: auto; min-height: 420px; visibility: visible; }
+.footer.is-flat .ftb__win, .footer.is-flat .ftb__print { position: relative; clip-path: none; transform: none; width: auto; height: auto; }
+.footer.is-flat .ftb__print { min-height: 420px; }
+.footer.is-flat .ftb__shadow { clip-path: none; }
+.footer.is-flat .ftb__end { display: none; }
 
 /* ==========================================================================
    PANIER (tiroir)
@@ -706,13 +835,11 @@ em { font-style: normal; color: var(--accent); }
   .chart__other { stroke-width: 4; }
   .flavors__info { bottom: 12vh; }
   .flavors__dots { bottom: 6vh; left: var(--pad); right: auto; }
-  .rv { grid-template-columns: 1fr; gap: 2.4rem; margin-top: 9vh; }
-  .rv__sum { position: static; }
-  .rv__note b { font-size: 3.6rem; }
-  .rv__sort { display: none; }
-  .rv__filters { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(var(--pad) * -1); padding: 0 var(--pad); scrollbar-width: none; }
-  .rv__chip { flex: none; }
-  .rv__grid { grid-template-columns: 1fr; }
+  .roll { margin-top: 4vh; }
+  .roll__note { font-size: .85rem; }
+  .roll__note b { font-size: 1.6rem; }
+  .rv-card p { -webkit-line-clamp: 3; font-size: .9em; }
+  .rv-card__who span { display: none; }
   .offer { grid-template-columns: minmax(0, 1fr); padding: 0 var(--pad) 12vh; gap: 0; }
   .pdp { min-width: 0; }
   .offer__space { height: 52vh; }
@@ -722,9 +849,6 @@ em { font-style: normal; color: var(--accent); }
   .pdp__trust { grid-template-columns: 1fr; }
   .faq { grid-template-columns: 1fr; gap: 5vh; padding: 12vh var(--pad); }
   .faq__list details p { padding-right: 0; }
-  .footer__top { grid-template-columns: 1fr; gap: 7vh; }
-  .footer__cols { grid-template-columns: repeat(2, 1fr); }
-  .footer__row { flex-direction: column; align-items: flex-start; }
   .sticky-cta { left: 12px; right: 12px; bottom: 12px; gap: .7rem; }
   .sticky-cta .btn { margin-left: auto; }
   .toast { bottom: 90px; }

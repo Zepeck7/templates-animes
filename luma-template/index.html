@@ -6,10 +6,11 @@
   <title>Yuzu — Boisson énergisante pétillante zéro sucre</title>
   <meta name="description" content="Boisson énergisante pétillante au yuzu. Zéro sucre, 30 kcal, caféine naturelle du thé vert. Livraison offerte dès 30 €.">
   <meta name="theme-color" content="#0d0d0c">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23e4ef3d'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://api.fontshare.com">
   <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
   <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=9">
+  <link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
 
@@ -224,41 +225,25 @@
       </div>
     </section>
 
-    <!-- 6. AVIS -->
+    <!-- 6. AVIS : des mini canettes tombent dans la canette, qui déroule son étiquette : les avis sont imprimés dessus -->
     <section class="proof" id="avis">
       <div class="proof__head">
         <p class="proof__big"><span id="proofNum">0</span></p>
         <p class="proof__label">personnes ont lâché le soda.</p>
       </div>
-      <!-- widget d'avis (contenu de démonstration : à remplacer par les vrais avis du client, ex. Judge.me) -->
-      <div class="rv">
-        <aside class="rv__sum">
-          <p class="rv__kicker">Avis clients</p>
-          <p class="rv__note"><b>4,8</b><span>/ 5</span></p>
-          <p class="rv__stars" style="--p:96%" aria-label="4,8 sur 5">★★★★★</p>
-          <p class="rv__count">Basé sur 2 318 avis vérifiés</p>
-          <ul class="rv__dist">
-            <li><span>5 ★</span><i style="--w:86%"></i><em>1 994</em></li>
-            <li><span>4 ★</span><i style="--w:9%"></i><em>209</em></li>
-            <li><span>3 ★</span><i style="--w:3%"></i><em>70</em></li>
-            <li><span>2 ★</span><i style="--w:1%"></i><em>23</em></li>
-            <li><span>1 ★</span><i style="--w:1%"></i><em>22</em></li>
-          </ul>
-          <button class="btn btn--line rv__write" type="button">Écrire un avis</button>
-        </aside>
-        <div class="rv__main">
-          <div class="rv__bar">
-            <div class="rv__filters" role="tablist" aria-label="Filtrer les avis">
-              <button class="rv__chip is-on" type="button" data-rf="all">Tous</button>
-              <button class="rv__chip" type="button" data-rf="0">Yuzu</button>
-              <button class="rv__chip" type="button" data-rf="1">Pamplemousse</button>
-              <button class="rv__chip" type="button" data-rf="2">Citron vert</button>
-            </div>
-            <p class="rv__sort">Trier : <b>Les plus récents</b></p>
+      <!-- avis de démonstration : à remplacer par les vrais avis du client (ex. Judge.me) — js : REVIEWS -->
+      <div class="roll" id="roll">
+        <div class="roll__band" id="rollBand" role="region" aria-label="Avis clients" tabindex="0">
+          <div class="roll__shadow" aria-hidden="true"></div>
+          <div class="roll__win">
+            <div class="roll__track" id="rollTrack"></div>
+            <i class="roll__end" aria-hidden="true"></i>
           </div>
-          <div class="rv__grid" id="rvGrid"></div>
-          <button class="btn btn--line rv__more" id="rvMore" type="button">Voir plus d'avis</button>
         </div>
+      </div>
+      <div class="roll__sum">
+        <p class="roll__note"><span class="roll__stars" aria-hidden="true">★★★★★</span><b>4,8</b><span>/ 5 · 2 318 avis vérifiés</span></p>
+        <button class="btn btn--line rv__write" type="button">Écrire un avis</button>
       </div>
     </section>
 
@@ -321,7 +306,7 @@
           <li><svg><use href="#i-return"/></svg><span><b>30 jours</b>satisfait ou remboursé</span></li>
           <li><svg><use href="#i-lock"/></svg><span><b>Paiement sécurisé</b>en 3× sans frais</span></li>
         </ul>
-        <div class="pay" aria-label="Moyens de paiement"><span>CB</span><span>Visa</span><span>Mastercard</span><span>Apple Pay</span><span>PayPal</span></div>
+        <div class="pay" aria-label="Moyens de paiement"><span title="CB"><svg viewBox="0 0 38 24" role="img" aria-label="CB"><defs><linearGradient id="pcb1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#25b6a0"/><stop offset=".5" stop-color="#1c78b8"/><stop offset="1" stop-color="#1b3a80"/></linearGradient></defs><rect x="6.5" y="4.5" width="25" height="15" rx="2.6" fill="url(#pcb1)"/><text x="19" y="15.3" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="8.6" fill="#fff">CB</text></svg></span><span title="Visa"><svg viewBox="0 0 38 24" role="img" aria-label="Visa"><text x="19" y="15.9" text-anchor="middle" font-family="'Arial Black', Arial, Helvetica, sans-serif" font-weight="900" font-style="italic" font-size="10.2" letter-spacing="-.2" fill="#1434cb">VISA</text></svg></span><span title="Mastercard"><svg viewBox="0 0 38 24" role="img" aria-label="Mastercard"><circle cx="15" cy="12" r="7.2" fill="#eb001b"/><circle cx="23" cy="12" r="7.2" fill="#f79e1b"/><path d="M19 6.013A7.2 7.2 0 0 1 19 17.987A7.2 7.2 0 0 1 19 6.013Z" fill="#ff5f00"/></svg></span><span title="Apple Pay"><svg viewBox="0 0 38 24" role="img" aria-label="Apple Pay"><path transform="translate(3.6 4.4) scale(.6)" d="M16.37 12.6c-.02-2.13 1.74-3.15 1.82-3.2-1-1.45-2.54-1.65-3.08-1.67-1.31-.13-2.56.77-3.22.77-.67 0-1.69-.75-2.78-.73-1.43.02-2.75.83-3.49 2.11-1.49 2.58-.38 6.4 1.07 8.49.71 1.02 1.55 2.17 2.66 2.13 1.07-.04 1.47-.69 2.76-.69 1.29 0 1.65.69 2.78.67 1.15-.02 1.88-1.04 2.58-2.07.81-1.19 1.15-2.34 1.17-2.4-.03-.01-2.24-.86-2.27-3.41zM14.25 6.34c.59-.71.99-1.7.88-2.69-.85.03-1.88.57-2.49 1.28-.55.63-1.03 1.64-.9 2.61.95.07 1.92-.48 2.51-1.2z" fill="#000"/><text x="24.6" y="15.6" text-anchor="middle" font-family="-apple-system, 'SF Pro Text', 'Segoe UI', Arial, sans-serif" font-weight="600" font-size="9.2" fill="#000">Pay</text></svg></span><span title="PayPal"><svg viewBox="0 0 38 24" role="img" aria-label="PayPal"><text x="19" y="15.2" text-anchor="middle" font-family="Verdana, 'DejaVu Sans', Arial, sans-serif" font-weight="700" font-style="italic" font-size="7.4" letter-spacing="-.3"><tspan fill="#003087">Pay</tspan><tspan fill="#009cde">Pal</tspan></text></svg></span></div>
 
         <div class="acc">
           <details>
@@ -379,28 +364,36 @@
 
   </main>
 
-  <footer class="footer">
-    <div class="footer__top">
-      <div class="news">
-        <h3>−10 % sur ta première commande</h3>
-        <p>Nouveaux goûts, éditions limitées et offres en avant-première. Zéro spam.</p>
-        <form class="news__form" id="newsForm" novalidate>
-          <input type="email" name="email" placeholder="Ton adresse e-mail" aria-label="Adresse e-mail" autocomplete="email">
-          <button class="btn btn--glass" type="submit">S'inscrire</button>
-        </form>
-        <p class="news__ok" id="newsOk" role="status"></p>
+  <!-- PIED DE PAGE : la canette déroule son étiquette, le pied de page est imprimé dessus
+       (js : initFoot). L'étiquette fait plus d'un tour ; au dernier, l'alu nu apparaît. -->
+  <footer class="footer" id="pied">
+    <div class="ftb" id="ftBand">
+      <div class="ftb__shadow" aria-hidden="true"></div>
+      <div class="ftb__win">
+        <div class="ftb__print" id="ftPrint">
+          <div class="ftb__news news">
+            <h3>−10 % sur ta première commande</h3>
+            <p>Nouveaux goûts, éditions limitées et offres en avant-première. Zéro spam.</p>
+            <form class="news__form" id="newsForm" novalidate>
+              <input type="email" name="email" placeholder="Ton adresse e-mail" aria-label="Adresse e-mail" autocomplete="email">
+              <button class="btn" type="submit">S'inscrire</button>
+            </form>
+            <p class="news__ok" id="newsOk" role="status"></p>
+          </div>
+          <nav class="ftb__cols" aria-label="Plan du site">
+            <div><h4>Boutique</h4><a href="#offre" data-scroll>Pack découverte</a><a href="#gouts" data-scroll>Les goûts</a><a href="#offre" data-scroll>Abonnement</a></div>
+            <div><h4>Aide</h4><a href="#faq" data-scroll>FAQ</a><a href="#faq" data-scroll>Livraison</a><a href="#faq" data-scroll>Retours</a></div>
+            <div><h4>La marque</h4><a href="#dedans" data-scroll>Ingrédients</a><a href="#avis" data-scroll>Avis clients</a><a href="#top" data-scroll>Notre histoire</a></div>
+          </nav>
+          <div class="ftb__row">
+            <span class="ftb__copy">© 2026 Yuzu · Marque fictive, site de démonstration</span>
+            <div class="pay" aria-label="Moyens de paiement"><span title="CB"><svg viewBox="0 0 38 24" role="img" aria-label="CB"><defs><linearGradient id="pcb2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#25b6a0"/><stop offset=".5" stop-color="#1c78b8"/><stop offset="1" stop-color="#1b3a80"/></linearGradient></defs><rect x="6.5" y="4.5" width="25" height="15" rx="2.6" fill="url(#pcb2)"/><text x="19" y="15.3" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="8.6" fill="#fff">CB</text></svg></span><span title="Visa"><svg viewBox="0 0 38 24" role="img" aria-label="Visa"><text x="19" y="15.9" text-anchor="middle" font-family="'Arial Black', Arial, Helvetica, sans-serif" font-weight="900" font-style="italic" font-size="10.2" letter-spacing="-.2" fill="#1434cb">VISA</text></svg></span><span title="Mastercard"><svg viewBox="0 0 38 24" role="img" aria-label="Mastercard"><circle cx="15" cy="12" r="7.2" fill="#eb001b"/><circle cx="23" cy="12" r="7.2" fill="#f79e1b"/><path d="M19 6.013A7.2 7.2 0 0 1 19 17.987A7.2 7.2 0 0 1 19 6.013Z" fill="#ff5f00"/></svg></span><span title="Apple Pay"><svg viewBox="0 0 38 24" role="img" aria-label="Apple Pay"><path transform="translate(3.6 4.4) scale(.6)" d="M16.37 12.6c-.02-2.13 1.74-3.15 1.82-3.2-1-1.45-2.54-1.65-3.08-1.67-1.31-.13-2.56.77-3.22.77-.67 0-1.69-.75-2.78-.73-1.43.02-2.75.83-3.49 2.11-1.49 2.58-.38 6.4 1.07 8.49.71 1.02 1.55 2.17 2.66 2.13 1.07-.04 1.47-.69 2.76-.69 1.29 0 1.65.69 2.78.67 1.15-.02 1.88-1.04 2.58-2.07.81-1.19 1.15-2.34 1.17-2.4-.03-.01-2.24-.86-2.27-3.41zM14.25 6.34c.59-.71.99-1.7.88-2.69-.85.03-1.88.57-2.49 1.28-.55.63-1.03 1.64-.9 2.61.95.07 1.92-.48 2.51-1.2z" fill="#000"/><text x="24.6" y="15.6" text-anchor="middle" font-family="-apple-system, 'SF Pro Text', 'Segoe UI', Arial, sans-serif" font-weight="600" font-size="9.2" fill="#000">Pay</text></svg></span><span title="PayPal"><svg viewBox="0 0 38 24" role="img" aria-label="PayPal"><text x="19" y="15.2" text-anchor="middle" font-family="Verdana, 'DejaVu Sans', Arial, sans-serif" font-weight="700" font-style="italic" font-size="7.4" letter-spacing="-.3"><tspan fill="#003087">Pay</tspan><tspan fill="#009cde">Pal</tspan></text></svg></span></div>
+            <span class="ftb__legal"><a href="#top">Mentions légales</a><a href="#top">CGV</a><a href="#top">Confidentialité</a></span>
+          </div>
+          <div class="ftb__brand" aria-hidden="true"><b>YUZU</b><span>ÉNERGIE ZÉRO SUCRE · 330 ML</span></div>
+        </div>
       </div>
-      <div class="footer__cols">
-        <div><h4>Boutique</h4><a href="#offre" data-scroll>Pack découverte</a><a href="#gouts" data-scroll>Les goûts</a><a href="#offre" data-scroll>Abonnement</a></div>
-        <div><h4>Aide</h4><a href="#faq" data-scroll>FAQ</a><a href="#faq" data-scroll>Livraison</a><a href="#faq" data-scroll>Retours</a></div>
-        <div><h4>La marque</h4><a href="#dedans" data-scroll>Ingrédients</a><a href="#avis" data-scroll>Avis clients</a><a href="#top" data-scroll>Notre histoire</a></div>
-      </div>
-    </div>
-    <p class="footer__word" aria-hidden="true">yuzu</p>
-    <div class="footer__row">
-      <span>© 2026 Yuzu · Marque fictive, site de démonstration</span>
-      <div class="pay pay--dark"><span>CB</span><span>Visa</span><span>Mastercard</span><span>Apple Pay</span><span>PayPal</span></div>
-      <span class="footer__legal"><a href="#top">Mentions légales</a><a href="#top">CGV</a><a href="#top">Confidentialité</a></span>
+      <i class="ftb__end" aria-hidden="true"></i>
     </div>
   </footer>
 
@@ -425,7 +418,7 @@
         <div class="cart__total"><span>Sous-total</span><b id="cartTotal">0,00 €</b></div>
         <p class="cart__note">Taxes incluses. Frais de port calculés à l'étape suivante.</p>
         <button class="btn btn--buy btn--full" id="checkoutBtn" type="button"><span class="btn__spin" aria-hidden="true"></span><svg class="btn__ico"><use href="#i-lock"/></svg><span class="btn__lbl">Paiement sécurisé</span></button>
-        <div class="pay"><span>CB</span><span>Visa</span><span>Mastercard</span><span>Apple Pay</span><span>PayPal</span></div>
+        <div class="pay" aria-label="Moyens de paiement"><span title="CB"><svg viewBox="0 0 38 24" role="img" aria-label="CB"><defs><linearGradient id="pcb3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#25b6a0"/><stop offset=".5" stop-color="#1c78b8"/><stop offset="1" stop-color="#1b3a80"/></linearGradient></defs><rect x="6.5" y="4.5" width="25" height="15" rx="2.6" fill="url(#pcb3)"/><text x="19" y="15.3" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="8.6" fill="#fff">CB</text></svg></span><span title="Visa"><svg viewBox="0 0 38 24" role="img" aria-label="Visa"><text x="19" y="15.9" text-anchor="middle" font-family="'Arial Black', Arial, Helvetica, sans-serif" font-weight="900" font-style="italic" font-size="10.2" letter-spacing="-.2" fill="#1434cb">VISA</text></svg></span><span title="Mastercard"><svg viewBox="0 0 38 24" role="img" aria-label="Mastercard"><circle cx="15" cy="12" r="7.2" fill="#eb001b"/><circle cx="23" cy="12" r="7.2" fill="#f79e1b"/><path d="M19 6.013A7.2 7.2 0 0 1 19 17.987A7.2 7.2 0 0 1 19 6.013Z" fill="#ff5f00"/></svg></span><span title="Apple Pay"><svg viewBox="0 0 38 24" role="img" aria-label="Apple Pay"><path transform="translate(3.6 4.4) scale(.6)" d="M16.37 12.6c-.02-2.13 1.74-3.15 1.82-3.2-1-1.45-2.54-1.65-3.08-1.67-1.31-.13-2.56.77-3.22.77-.67 0-1.69-.75-2.78-.73-1.43.02-2.75.83-3.49 2.11-1.49 2.58-.38 6.4 1.07 8.49.71 1.02 1.55 2.17 2.66 2.13 1.07-.04 1.47-.69 2.76-.69 1.29 0 1.65.69 2.78.67 1.15-.02 1.88-1.04 2.58-2.07.81-1.19 1.15-2.34 1.17-2.4-.03-.01-2.24-.86-2.27-3.41zM14.25 6.34c.59-.71.99-1.7.88-2.69-.85.03-1.88.57-2.49 1.28-.55.63-1.03 1.64-.9 2.61.95.07 1.92-.48 2.51-1.2z" fill="#000"/><text x="24.6" y="15.6" text-anchor="middle" font-family="-apple-system, 'SF Pro Text', 'Segoe UI', Arial, sans-serif" font-weight="600" font-size="9.2" fill="#000">Pay</text></svg></span><span title="PayPal"><svg viewBox="0 0 38 24" role="img" aria-label="PayPal"><text x="19" y="15.2" text-anchor="middle" font-family="Verdana, 'DejaVu Sans', Arial, sans-serif" font-weight="700" font-style="italic" font-size="7.4" letter-spacing="-.3"><tspan fill="#003087">Pay</tspan><tspan fill="#009cde">Pal</tspan></text></svg></span></div>
       </footer>
     </aside>
   </div>
@@ -436,7 +429,8 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-  <script src="js/can3d.js?v=8"></script>
-  <script src="js/main.js?v=9"></script>
+  <script src="js/can3d.js?v=9"></script>
+  <script src="js/mouille.js?v=1"></script>
+  <script src="js/main.js?v=10"></script>
 </body>
 </html>

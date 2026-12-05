@@ -61,7 +61,7 @@
   function setTheme(i, instant) {
     if (i === theme && !instant) return;
     theme = i;
-    gsap.to(root, { '--accent': FLAVORS[i].bg, duration: instant ? 0 : .8, ease: 'power2.out', overwrite: true });
+    gsap.to(root, { '--accent': FLAVORS[i].bg, '--accent-ink': FLAVORS[i].ink, duration: instant ? 0 : .8, ease: 'power2.out', overwrite: true });
     if (can) can.setFlavor(i, instant);
     $$('.swatch').forEach(c => { const on = +c.dataset.f === i; c.classList.toggle('is-on', on); c.setAttribute('aria-checked', on); });
     const fn = $('#flavorName');
@@ -115,6 +115,8 @@
     inner.appendChild(img);
     el.appendChild(inner);
     if (o.blur) inner.style.filter = `blur(${o.blur}px)`;
+    if (o.clip) img.style.clipPath = o.clip;          // ex. demi-rondelle
+    if (o.flip) gsap.set(img, { scaleX: -1 });        // le même fruit, vu de l'autre côté
     (o.L === 'f' ? fxFront : fxBack).appendChild(el);
     Object.assign(o, { el, inner, img });
     SPRITES.push(o);
@@ -173,6 +175,7 @@
   ];
   let heroTl;
   function initHero() {
+    if (window.Mouille) Mouille.wet($$('.hero__tags li'));   // pastilles mouillées comme la canette
     const sprs = HERO.map(o => sprite(Object.assign(o, { intro: true })));
     sprs.forEach(o => gsap.set(o.inner, { opacity: 0, scale: 0 }));
     heroTl = gsap.timeline({ paused: true });
@@ -225,10 +228,32 @@
     const wOut = (w, at) => tl.to(w, { yPercent: -115, duration: .05, stagger: .007, ease: 'power3.in' }, at);
     wIn(lines[0], .02); wOut(lines[0], .19);
     wIn(lines[1], .25);
-    tl.fromTo(cubes, { y: () => -vh(75), rotation: () => gsap.utils.random(-140, 140), opacity: 0 },
-      { y: 0, rotation: () => gsap.utils.random(-14, 14), opacity: 1, duration: .09, stagger: .007, ease: 'bounce.out' }, .29);
+    const sugar3d = can && can.sugar;
+    if (sugar3d) {
+      // les 13 sucres en vrai 3D (can3d.js) : la grille .cubes (invisible) ne sert plus qu'à donner leurs places ;
+      // ils tombent quand la phrase arrive, le sol s'ouvre quand elle repart
+      const layout = () => {
+        const rs = cubes.map(c => c.getBoundingClientRect()), floor = Math.max(...rs.map(r => r.bottom));
+        const tops = [...new Set(rs.map(r => Math.round(r.top)))].sort((a, b) => b - a);   // rangée du bas d'abord
+        return rs.map(r => ({ x: r.left + r.width / 2, floor, size: r.width, z: -1.25 * tops.indexOf(Math.round(r.top)) }));
+      };
+      let sState = 'off';
+      tl.eventCallback('onUpdate', () => {
+        const p = tl.progress(), want = p < .285 ? 'off' : p < .49 ? 'drop' : 'gone';
+        if (want === sState) return;
+        // un saut (lien du menu, rechargement) traverse la section sans la montrer : rien ne tombe
+        const st = ScrollTrigger.getById('pain'), y = lenis.scroll, here = st && y > st.start - 2 && y < st.end + 2;
+        if (want === 'drop' && here) can.sugar.drop(layout());
+        else if (want === 'gone' && here && sState === 'drop') can.sugar.release();
+        else can.sugar.clear();
+        sState = want;
+      });
+    } else {
+      tl.fromTo(cubes, { y: () => -vh(75), rotation: () => gsap.utils.random(-140, 140), opacity: 0 },
+        { y: 0, rotation: () => gsap.utils.random(-14, 14), opacity: 1, duration: .09, stagger: .007, ease: 'bounce.out' }, .29);
+      tl.to(cubes, { y: () => vh(60), rotation: '+=120', opacity: 0, duration: .06, stagger: .004, ease: 'power2.in' }, .49);
+    }
     wOut(lines[1], .49);
-    tl.to(cubes, { y: () => vh(60), rotation: '+=120', opacity: 0, duration: .06, stagger: .004, ease: 'power2.in' }, .49);
     wIn(lines[2], .55);
     // la canette arrive par en bas et pousse la phrase vers le haut
     tl.to('.pain__line[data-line="2"]', { y: () => -vh(34), scale: .62, opacity: 0, duration: .12, ease: 'power2.in' }, .65);
@@ -275,54 +300,377 @@
   }
 
   /* ==========================================================================
-     4. LA COURBE
+     4. LA COURBE — deux canettes-fusées dessinent leur ligne
+     La Yuzu, propulsée par son jet, tient 4 h et se vide à la fin. L'energy drink sucré file au
+     pic, s'y vide, tombe en chute libre et rebondit (vraies paraboles, la ligne est sa trajectoire).
      ========================================================================== */
+  // étiquette de la canette concurrente : générique, aucune vraie marque
+  function rivalLabel() {
+    const W = 2048, H = 1240, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#1b1e27'; g.fillRect(0, 0, W, H);
+    const sh = g.createLinearGradient(0, 0, 0, H);
+    sh.addColorStop(0, 'rgba(255,255,255,.07)'); sh.addColorStop(.5, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(0,0,0,.25)');
+    g.fillStyle = sh; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#ff5a36'; g.fillRect(W * .36, 0, W * .28, H);           // bande orange (face avant)
+    g.fillStyle = '#ffb21f'; g.fillRect(W * .335, 0, W * .014, H); g.fillRect(W * .651, 0, W * .014, H);
+    g.save(); g.translate(W * .5, H * .5); g.rotate(-Math.PI / 2);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '700 100px "Clash Display", sans-serif';
+    const fs = 100 * (H * .78) / g.measureText('RUSH').width;
+    g.font = `700 ${fs}px "Clash Display", sans-serif`;
+    g.fillStyle = '#15171e'; g.fillText('RUSH', 0, fs * .05);
+    g.fillStyle = '#fff'; g.font = '700 58px "Satoshi", sans-serif';
+    g.fillText('ENERGY DRINK', 0, -fs * .36 - 46);
+    g.fillText('27 g DE SUCRE', 0, fs * .36 + 52);
+    g.restore();
+    g.fillStyle = '#ff5a36'; g.fillRect(0, 0, W, 22); g.fillRect(0, H - 22, W, 22);
+    return c;
+  }
+
   function initCurve() {
     // repères du graphique (unités du viewBox) : 0 h → x 30, 4 h → x 610, énergie 0 → y 300, 100 % → y 50
     const X0 = 30, X1 = 610, Y0 = 300, Y100 = 50;
+    const M = mobile();
+    const f2 = v => v.toFixed(2);
     const sample = p => {   // x → y le long d'une courbe
       const L = p.getTotalLength(), xs = [], ys = [];
-      for (let i = 0; i <= 300; i++) { const pt = p.getPointAtLength(L * i / 300); xs.push(pt.x); ys.push(pt.y); }
+      for (let i = 0; i <= 600; i++) { const pt = p.getPointAtLength(L * i / 600); xs.push(pt.x); ys.push(pt.y); }
       return x => { let lo = 0, hi = xs.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (xs[m] < x) lo = m; else hi = m; } const t = (x - xs[lo]) / ((xs[hi] - xs[lo]) || 1); return ys[lo] + (ys[hi] - ys[lo]) * clamp(t, 0, 1); };
     };
-    const yL = sample($('.chart__luma')), yO = sample($('.chart__other'));
+    const cub = (a, b, c, d, t) => { const u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d; };
+    const dcub = (a, b, c, d, t) => { const u = 1 - t; return 3 * u * u * (b - a) + 6 * u * t * (c - b) + 3 * t * t * (d - c); };
+    const onCubic = (P, x) => {
+      let lo = 0, hi = 1;
+      for (let i = 0; i < 28; i++) { const m = (lo + hi) / 2; if (cub(P[0], P[2], P[4], P[6], m) < x) lo = m; else hi = m; }
+      const t = (lo + hi) / 2;
+      return { y: cub(P[1], P[3], P[5], P[7], t), dx: dcub(P[0], P[2], P[4], P[6], t), dy: dcub(P[1], P[3], P[5], P[7], t) };
+    };
+
+    // --- la canette sucrée : la physique de sa chute écrit sa ligne ---
+    const LEN = M ? 56 : 40;                       // longueur d'une canette (unités du graphique)
+    const SPR_H = LEN / .86, SPR_W = SPR_H * 110 / 240;
+    const HALF = LEN * .226;                       // demi-épaisseur : couchée, son centre est à FLOOR
+    const FLOOR = Y0 - HALF;
+    const RISE = [30, 280, 60, 275, 76, 62, 102, 58];
+    const LUMA = [[30, 280, 82, 276, 112, 134, 176, 127], [176, 127, 262, 119, 468, 117, 540, 123], [540, 123, 576, 127, 596, 139, 610, 150]];
+    const PX = 102, PY = 58, S0 = (58 - 62) / (102 - 76), XC = 200;
+    const B = (FLOOR - PY - S0 * (XC - PX)) / (XC - PX) ** 2;   // gravité (en unités de la courbe)
+    const arcs = [{ x0: PX, y0: PY, s: S0, L: XC - PX, hit: 1 }];
+    {
+      const s1 = S0 + 2 * B * (XC - PX);
+      let x = XC, sImp = s1, e = .42;                // 1er choc : la canette s'écrase, puis rebonds plus vifs
+      for (let k = 0; k < 12; k++) {
+        const s = -e * sImp, L = -s / B;
+        if (s * s / (4 * B) < .4) break;
+        arcs.push({ x0: x, y0: FLOOR, s, L, hit: -s / s1 });
+        x += L; sImp = -s; e = .5;
+      }
+    }
+    let rr = Math.atan2(S0, 1) - Math.PI / 2;      // au pic : couchée, le fond devant
+    arcs.forEach((a, k) => {
+      a.r0 = rr;
+      if (k === 0) rr = Math.PI / 2 + Math.ceil((rr + 2.6 - Math.PI / 2) / Math.PI) * Math.PI;   // un demi-tour en tombant, à plat au choc
+      else if (k === 1) rr += Math.PI;
+      a.r1 = rr; a.wob = k >= 2 ? .3 * a.hit : 0;
+      a.xe = a.x0 + a.L;
+    });
+    const XR = arcs[arcs.length - 1].xe, RR = rr;
+    const pathO = $('.chart__other');
+    let d = 'M30,280 C60,275 76,62 102,58';
+    arcs.forEach(a => { d += ` Q${f2(a.x0 + a.L / 2)},${f2(a.y0 + a.s * a.L / 2)} ${f2(a.xe)},${f2(FLOOR)}`; });
+    pathO.setAttribute('d', `${d} L${X1},${f2(FLOOR)}`);
+    const crashTag = $('.chart__tag--crash');
+    $('circle', crashTag).setAttribute('cx', XC); $('circle', crashTag).setAttribute('cy', f2(Y0 - 2));
+    $('text', crashTag).setAttribute('x', XC + 16); $('text', crashTag).setAttribute('y', f2(Y0 - 16));
+
+    function lumaAt(x) {
+      x = clamp(x, X0, X1);
+      const seg = LUMA.find(s => x <= s[6]) || LUMA[2], c = onCubic(seg, x);
+      return { x, y: c.y, rot: Math.atan2(c.dy, c.dx) - Math.PI / 2, jet: clamp((X1 - x) / 75, 0, 1), sq: 0 };
+    }
+    function rivalAt(x) {
+      x = clamp(x, X0, X1);
+      if (x <= PX) { const c = onCubic(RISE, x); return { x, y: c.y, rot: Math.atan2(c.dy, c.dx) - Math.PI / 2, jet: clamp((PX - x) / 12, 0, 1), sq: 0 }; }
+      let sq = 0;
+      for (const a of arcs) { const dd = Math.abs(x - a.xe); if (dd < 7) sq = Math.max(sq, .22 * a.hit * Math.exp(-dd / 1.7)); }
+      for (const a of arcs) {
+        if (x < a.xe) {
+          const u = x - a.x0, q = u / a.L;
+          return { x, y: a.y0 + a.s * u + B * u * u, rot: a.r0 + (a.r1 - a.r0) * q + a.wob * Math.sin(Math.PI * q), jet: 0, sq };
+        }
+      }
+      return { x: XR, y: FLOOR, rot: RR, jet: 0, sq };
+    }
+
+    const yL = sample($('.chart__luma')), yO = sample(pathO);
     const clip = $('#chartClipRect'), cur = $('#chartCursor'), dL = $('#dotLuma'), dO = $('#dotOther');
-    const tip = $('#chartTip'), box = $('.chart__box'), tags = [[$('.chart__tag--peak'), 102], [$('.chart__tag--crash'), 200]];
+    const tip = $('#chartTip'), box = $('.chart__box'), svg = $('#chart');
+    const tags = [[$('.chart__tag--peak'), PX], [crashTag, XC]];
     const pct = y => `${Math.round(clamp((Y0 - y) / (Y0 - Y100), 0, 1) * 100)} %`;
-    let reveal = X0, hover = null;
-    function draw() {
-      const x = hover == null ? reveal : Math.min(hover, reveal);
-      const ly = yL(x), oy = yO(x);
+
+    // --- l'heure en roulette : chaque chiffre est une bande qui tourne jusqu'au bon chiffre ---
+    const tipT = $('#tipT');
+    const strip = n => `<span class="odo"><span class="odo__s">${Array.from({ length: n + 1 }, (_, i) => `<i class="odo__d">${i % n}</i>`).join('')}</span></span>`;
+    tipT.innerHTML = `${strip(5)}<span class="odo__h">h</span>${strip(6)}${strip(10)}`;
+    tipT.setAttribute('aria-label', '0 h 00');
+    const odo = $$('.odo__s', tipT).map((el, i) => ({ el, n: [5, 6, 10][i], p: 0, shown: -1 }));
+    function setTime(min, dt) {
+      const tg = [Math.floor(min / 60), Math.floor(min / 10), min];
+      const k = dt == null ? 1 : 1 - Math.exp(-dt * 13);
+      odo.forEach((o, i) => {
+        o.p += (tg[i] - o.p) * k;
+        if (Math.abs(tg[i] - o.p) < .002) o.p = tg[i];
+        const off = ((o.p % o.n) + o.n) % o.n;
+        if (off !== o.shown) { o.shown = off; o.el.style.transform = `translate3d(0, ${(-off * 1.25).toFixed(4)}em, 0)`; }
+      });
+      tipT.setAttribute('aria-label', `${tg[0]} h ${String(min % 60).padStart(2, '0')}`);
+    }
+
+    // --- les canettes : sprites de la vraie canette 3D, sur un canvas posé sur le graphique ---
+    let cans = null;
+    if (can && can.bake) {
+      try {
+        cans = { luma: can.bake({ flavor: 0, ry: -.12, rx: .12, frame: 5.2 }), rival: can.bake({ label: rivalLabel(), ry: -.06, rx: .12, frame: 5.2 }) };
+      } catch (e) { cans = null; }
+    }
+    const cv = document.createElement('canvas');
+    cv.className = 'chart__cans';
+    cv.setAttribute('aria-hidden', 'true');
+    box.insertBefore(cv, tip);
+    const ctx = cv.getContext('2d');
+    if (cans) box.classList.add('has-cans');
+    let k = 1, dpr = 1, sprL = null, sprR = null;
+    const fit = (src, hpx) => {   // réduit par moitiés pour un sprite net
+      let c = src;
+      while (c.height > hpx * 2.2) {
+        const n = document.createElement('canvas');
+        n.width = Math.max(1, Math.round(c.width / 2)); n.height = Math.max(1, Math.round(c.height / 2));
+        const g = n.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, n.width, n.height);
+        c = n;
+      }
+      return c;
+    };
+    const dropSpr = col => {
+      const c = document.createElement('canvas'); c.width = c.height = 32;
+      const g = c.getContext('2d'), gr = g.createRadialGradient(12, 11, 1, 16, 16, 15);
+      gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(.32, col); gr.addColorStop(.75, col.replace(/[\d.]+\)$/, '.55)')); gr.addColorStop(1, col.replace(/[\d.]+\)$/, '0)'));
+      g.fillStyle = gr; g.beginPath(); g.arc(16, 16, 16, 0, Math.PI * 2); g.fill();
+      return c;
+    };
+    const accent = getComputedStyle(svg).color.replace('rgb(', 'rgba(').replace(')', ', 1)');
+    const DROP = { luma: dropSpr(accent), rival: dropSpr('rgba(236, 230, 218, 1)'), grain: dropSpr('rgba(255, 255, 255, 1)') };
+    function sizeCanvas() {
+      const r = svg.getBoundingClientRect();
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      k = r.width / 640;
+      cv.style.width = `${r.width}px`; cv.style.height = `${r.height}px`;
+      cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+      if (cans) { sprL = fit(cans.luma, SPR_H * k * dpr); sprR = fit(cans.rival, SPR_H * k * dpr); }
+    }
+
+    // particules : jet (gouttes), mousse au départ, grains de sucre au choc
+    const P = [];
+    let acc = { luma: 0, rival: 0 };
+    const top = st => ({ x: st.x + Math.sin(st.rot) * LEN * .47, y: st.y - Math.cos(st.rot) * LEN * .47, dx: Math.sin(st.rot), dy: -Math.cos(st.rot) });
+    function spray(kind, st, n, sp0, sp1, cone, size, life, spr, mist) {
+      const o = top(st);
+      for (let i = 0; i < n; i++) {
+        const a = Math.atan2(o.dy, o.dx) + (Math.random() - .5) * 2 * cone, v = sp0 + Math.random() * (sp1 - sp0);
+        P.push({ x: o.x + (Math.random() - .5) * 2, y: o.y + (Math.random() - .5) * 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, age: 0, life: life * (.6 + Math.random() * .7), s: size * (.55 + Math.random() * .8), spr, g: 260, al: .92 });
+      }
+      if (mist) {   // brume douce à la sortie du jet
+        const a = Math.atan2(o.dy, o.dx) + (Math.random() - .5) * .5, v = 30 + Math.random() * 40;
+        P.push({ x: o.x, y: o.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, age: 0, life: .32 + Math.random() * .2, s: size * (2.6 + Math.random() * 1.6), spr, g: -20, al: .2, grow: 1.6 });
+      }
+      if (P.length > 520) P.splice(0, P.length - 520);
+    }
+    function grains(x, hit) {
+      const n = Math.round(8 + 16 * hit);
+      for (let i = 0; i < n; i++) {
+        const a = -Math.PI / 2 + (Math.random() - .5) * 2.4, v = (40 + Math.random() * 110) * (.5 + hit * .7);
+        P.push({ x: x + (Math.random() - .5) * LEN * .7, y: Y0 - 1, vx: Math.cos(a) * v, vy: Math.sin(a) * v, age: 0, life: .5 + Math.random() * .5, s: .9 + Math.random() * 1.1, spr: DROP.grain, g: 420, floor: true });
+      }
+    }
+
+    let reveal = X0, hover = null, disp = X0, prevX = X0, live = false, picDone = false, crashDone = false, preAmt = 0;
+    function drawCan(spr, st, t, amp) {
+      if (!spr) return;
+      let { x, y, rot } = st;
+      if (amp > 0) {   // secouée avant le départ
+        rot += (Math.sin(t * 43) * .13 + Math.sin(t * 71) * .05) * amp;
+        x += Math.sin(t * 57) * .9 * amp; y += Math.cos(t * 49) * .7 * amp;
+      }
+      ctx.save();
+      ctx.translate(x, y + st.sq * HALF);
+      if (st.sq) ctx.scale(1 + st.sq * .55, 1 - st.sq);
+      ctx.rotate(rot);
+      ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 10 * dpr; ctx.shadowOffsetY = 4 * dpr;
+      ctx.drawImage(spr, -SPR_W / 2, -SPR_H / 2, SPR_W, SPR_H);
+      ctx.restore();
+    }
+
+    function frame(time, dt) {
+      dt = Math.min(.05, dt || 0);
+      const target = hover == null ? reveal : Math.min(hover, reveal);
+      disp += (target - disp) * (dt ? 1 - Math.exp(-dt * 14) : 1);
+      if (Math.abs(target - disp) < .01) disp = target;
+      const x = disp;
+      const L = lumaAt(x), R = rivalAt(x);
+      // la ligne se dessine derrière la canette, révélée jusqu'où elle est allée
       clip.setAttribute('width', reveal);
       cur.setAttribute('x1', x); cur.setAttribute('x2', x);
-      dL.setAttribute('cx', x); dL.setAttribute('cy', ly);
-      dO.setAttribute('cx', x); dO.setAttribute('cy', oy);
+      dL.setAttribute('cx', x); dL.setAttribute('cy', L.y);
+      dO.setAttribute('cx', x); dO.setAttribute('cy', yO(x));
       tags.forEach(([el, at]) => el.classList.toggle('is-on', reveal >= at));
-      const h = (x - X0) / (X1 - X0) * 4, hh = Math.floor(h), mm = Math.round((h - hh) * 60 / 5) * 5;
-      $('#tipT').textContent = `${hh + (mm === 60 ? 1 : 0)} h ${String(mm === 60 ? 0 : mm).padStart(2, '0')}`;
-      $('#tipY').textContent = pct(ly); $('#tipO').textContent = pct(oy);
-      // la bulle suit le curseur, au-dessus de la courbe Yuzu, sans sortir du cadre
-      const k = box.clientWidth / 640, tw = tip.offsetWidth, th = tip.offsetHeight;
-      const tx = clamp(x * k + 16, 0, box.clientWidth - tw), tx2 = x * k + 16 + tw > box.clientWidth ? x * k - 16 - tw : tx;
-      tip.style.transform = `translate3d(${clamp(tx2, 0, box.clientWidth - tw).toFixed(1)}px, ${clamp(Math.min(ly, oy) * k - th - 14, 0, 9999).toFixed(1)}px, 0)`;
+      setTime(Math.round((x - X0) / (X1 - X0) * 240), dt || null);
+      $('#tipY').textContent = pct(yL(x)); $('#tipO').textContent = pct(yO(x));
+      // la bulle : à côté des canettes, au-dessus de la plus haute, sans sortir du cadre
+      const bw = box.clientWidth, tw = tip.offsetWidth, th = tip.offsetHeight, side = (LEN * .55) * k + 10;
+      let tx = x * k + side;
+      if (tx + tw > bw) tx = x * k - side - tw;
+      const hi = Math.min(L.y, R.y);
+      let ty = (hi - LEN * .38) * k - th - 6;
+      if (ty < 0) ty = (hi + LEN * .42) * k + 8;      // pas la place au-dessus : sous la canette la plus haute
+      tip.style.transform = `translate3d(${clamp(tx, 0, bw - tw).toFixed(1)}px, ${clamp(ty, 0, box.clientHeight - th).toFixed(1)}px, 0)`;
+
+      // les lettres réagissent quand la courbe passe le pic, puis le crash
+      if (reveal < X0 + 8) { picDone = crashDone = false; }
+      if (!picDone && reveal >= PX) { picDone = true; playPic(); }
+      if (!crashDone && reveal >= XC) { crashDone = true; playCrash(); }
+
+      if (!cans) { prevX = x; return; }
+      const pre = x <= X0 + .5;
+      // départ : le jet s'ouvre d'un coup (mousse)
+      if (prevX <= X0 + .5 && !pre) { spray('luma', L, 22, 40, 110, .9, 2.4, .55, DROP.luma); spray('rival', R, 22, 40, 110, .9, 2.4, .55, DROP.rival); }
+      // chocs au sol : grains de sucre
+      arcs.forEach(a => { if (prevX < a.xe && x >= a.xe) grains(a.xe, a.hit); });
+      prevX = x;
+      if (dt) {
+        if (!pre) {
+          [['luma', L, 130], ['rival', R, 240]].forEach(([kd, st, rate]) => {
+            if (st.jet <= 0) return;
+            const sput = st.jet < 1 ? (Math.random() < st.jet ? 1 : 0) : 1;   // à vide, ça crachote
+            acc[kd] += rate * st.jet * sput * dt;
+            const n = Math.floor(acc[kd]); acc[kd] -= n;
+            if (n) spray(kd, st, n, 95 * (.5 + st.jet * .5), 215 * (.5 + st.jet * .5), .22, kd === 'luma' ? 2.5 : 2.3, .7, DROP[kd], true);
+          });
+        }
+        for (let i = P.length - 1; i >= 0; i--) {
+          const p = P[i];
+          p.age += dt;
+          if (p.age >= p.life) { P.splice(i, 1); continue; }
+          const dr = Math.exp(-dt * 1.6);
+          p.vx *= dr; p.vy = p.vy * dr + p.g * dt;
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          if (p.y > Y0) { if (p.floor && p.vy > 0) { p.y = Y0; p.vy *= -.28; p.vx *= .6; } else if (!p.floor) { p.age = Math.max(p.age, p.life * .85); } }
+        }
+      }
+      ctx.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
+      ctx.clearRect(-20, -40, 700, 420);
+      P.forEach(p => {
+        const q = p.age / p.life, s = p.s * (p.grow ? 1 + q * p.grow : 1 - q * .45);
+        ctx.globalAlpha = Math.pow(1 - q, .8) * (p.al || .92);
+        ctx.drawImage(p.spr, p.x - s, p.y - s, s * 2, s * 2);
+      });
+      ctx.globalAlpha = 1;
+      preAmt += ((pre ? 1 : 0) - preAmt) * (dt ? 1 - Math.exp(-dt * 10) : 1);
+      drawCan(sprR, R, time, preAmt);
+      drawCan(sprL, L, time + 1.7, preAmt);
     }
+
+    /* --- les lettres réagissent à leur sens --- */
+    const h2 = $('.curve__copy h2');
+    const chars = (txt, cls = '') => [...txt].map(c => (c === ' ' ? '<span class="ch ch--sp"> </span>' : `<span class="ch${cls}">${c}</span>`)).join('');
+    h2.setAttribute('aria-label', 'Pas de pic. Pas de crash.');
+    h2.innerHTML = `<span class="kl kl--pic" aria-hidden="true">${chars('Pas de pic.')}</span><span class="kl kl--crash" aria-hidden="true">${chars('Pas de ')}<em>${chars('crash.')}</em><i class="kl__cube"></i></span>`;
+    const picCh = $$('.kl--pic .ch:not(.ch--sp)'), crashCh = $$('.kl--crash .ch:not(.ch--sp)'), cube = $('.kl__cube');
     const prog = { v: 0 };
-    const M = mobile();
     gsap.to(prog, {
       v: 1, ease: 'none',
       scrollTrigger: M
         ? { id: 'curve', trigger: '.curve__card', start: 'top 72%', end: 'top 20%', scrub: .6 }
         : { id: 'curve', trigger: '.curve', start: 'top top', end: '+=110%', pin: true, scrub: .6, anticipatePin: 1 },
-      onUpdate: () => { reveal = X0 + (X1 - X0) * clamp((prog.v - (M ? 0 : .06)) / (M ? 1 : .84), 0, 1); draw(); },
+      onUpdate: () => { reveal = X0 + (X1 - X0) * clamp((prog.v - (M ? 0 : .06)) / (M ? 1 : .84), 0, 1); if (!live) frame(0, 0); },
     });
     if (!isTouch) {
-      box.addEventListener('pointermove', e => { const r = box.getBoundingClientRect(); hover = clamp((e.clientX - r.left) / r.width * 640, X0, X1); draw(); });
-      box.addEventListener('pointerleave', () => { hover = null; draw(); });
+      box.addEventListener('pointermove', e => { const r = box.getBoundingClientRect(); hover = clamp((e.clientX - r.left) / r.width * 640, X0, X1); });
+      box.addEventListener('pointerleave', () => { hover = null; });
     }
-    addEventListener('resize', draw);
+    new IntersectionObserver(es => { live = es[0].isIntersecting; }, { rootMargin: '10% 0px' }).observe($('.curve'));
+    gsap.ticker.add((time, dms) => { if (live) frame(time, dms / 1000); });
+    addEventListener('resize', () => { sizeCanvas(); frame(0, 0); });
+    sizeCanvas();
+
     gsap.from('.curve__copy > *', { y: 50, opacity: 0, duration: 1, ease: 'power3.out', stagger: .08, scrollTrigger: { trigger: '.curve', start: 'top 70%' } });
     gsap.from('.curve__card', { y: 60, opacity: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '.curve', start: 'top 65%' } });
-    draw();
+
+    let picTl = null, crashTl = null;
+    // « Pas de pic » : les lettres veulent monter en pic, un fil à leurs pieds les retient et les ramène
+    function playPic() {
+      if (reduceMotion || (picTl && picTl.isActive())) return;
+      const fs = parseFloat(getComputedStyle(h2).fontSize), c = picCh.length - 3;   // le « i » de « pic »
+      const sh = i => Math.exp(-(((i - c) / 2.4) ** 2)), A = fs * .55;
+      picTl = gsap.timeline()
+        .to(picCh, { y: fs * .03, scaleY: .94, duration: .16, ease: 'power2.out' })
+        .to(picCh, { y: i => -A * sh(i), scaleY: 1, '--rise': i => `${(A * sh(i)).toFixed(1)}px`, '--tie': 1, duration: .5, ease: 'power3.out', stagger: { each: .025, from: c } })
+        .to(picCh, { y: i => -A * sh(i) * .9, '--rise': i => `${(A * sh(i) * .9).toFixed(1)}px`, duration: .13, ease: 'sine.inOut', yoyo: true, repeat: 1 })
+        .to(picCh, { y: 0, '--rise': '0px', duration: 1.05, ease: 'elastic.out(1, .42)', stagger: { each: .02, from: c } })
+        .to(picCh, { '--tie': 0, duration: .35 }, '-=.6');
+    }
+    // « Pas de crash » : un sucre fonce de droite à gauche à leurs pieds, chacune saute par-dessus
+    function playCrash() {
+      if (reduceMotion || (crashTl && crashTl.isActive())) return;
+      const line = $('.kl--crash'), fs = parseFloat(getComputedStyle(line).fontSize);
+      const W = line.getBoundingClientRect().width, x0 = W + fs * .5, x1 = -fs * .8, speed = fs * 8.5, dur = (x0 - x1) / speed;
+      const lr = line.getBoundingClientRect();
+      crashTl = gsap.timeline();
+      crashTl.fromTo(cube, { x: x0, rotation: 0, opacity: 0 }, { x: x1, rotation: -540, duration: dur, ease: 'none' }, 0)
+        .to(cube, { opacity: 1, duration: .12 }, 0)
+        .to(cube, { opacity: 0, duration: .15 }, dur - .15);
+      crashCh.forEach(ch => {
+        const r = ch.getBoundingClientRect(), cx = r.left - lr.left + r.width / 2;
+        const at = Math.max(0, (x0 - cx - fs * .15) / speed - .15);
+        crashTl.to(ch, { y: -fs * .3, rotation: -5, duration: .14, ease: 'power2.out' }, at)
+          .to(ch, { y: 0, rotation: 0, duration: .16, ease: 'power2.in' }, at + .14)
+          .fromTo(ch, { scaleY: .9, scaleX: 1.06 }, { scaleY: 1, scaleX: 1, duration: .22, ease: 'power2.out', immediateRender: false }, at + .3);
+      });
+    }
+    if (!isTouch) {
+      $('.kl--pic').addEventListener('pointerenter', playPic);
+      $('.kl--crash').addEventListener('pointerenter', playCrash);
+    }
+
+    /* --- les chiffres aussi : 4 h se remplit et reste stable, 0 g flotte, le coup de barre rebondit sur le 0 --- */
+    const st = $$('.curve__stats li');
+    const [b4, b0g, b0] = st.map(li => $('b', li));
+    b4.classList.add('st-fill');
+    b0g.innerHTML = '<span class="st-ch">0</span><span class="st-ch st-sp"> </span><span class="st-ch">g</span>';
+    b0.innerHTML = '<span class="st-ch st-zero">0</span><i class="st-bar" aria-hidden="true"></i>';
+    gsap.set(b4, { '--f': '22%' });
+    const busy = new Set();
+    const once = (key, make) => { if (reduceMotion || busy.has(key)) return; busy.add(key); make().eventCallback('onComplete', () => busy.delete(key)); };
+    const fill = () => once('4h', () => gsap.fromTo(b4, { '--f': '22%' }, { '--f': '80%', duration: 1.7, ease: 'sine.inOut' }));
+    const float = () => once('0g', () => {
+      const [z, , g] = $$('.st-ch', b0g);
+      return gsap.timeline()
+        .to(z, { y: -9, rotation: -8, duration: 1.4, ease: 'sine.inOut' }, 0)
+        .to(g, { y: -14, x: 2, rotation: 11, duration: 1.7, ease: 'sine.inOut' }, .1)
+        .to([z, g], { y: 0, x: 0, rotation: 0, duration: 1.3, ease: 'sine.inOut' }, 1.9);
+    });
+    const bar = () => once('0', () => {
+      const z = $('.st-zero', b0), br = $('.st-bar', b0);
+      return gsap.timeline()
+        .fromTo(br, { y: -46, x: 0, rotation: -6, opacity: 0 }, { y: 0, rotation: 0, opacity: 1, duration: .42, ease: 'power2.in' }, 0)
+        .to(z, { scaleY: .84, scaleX: 1.1, duration: .09, ease: 'power2.out' }, .42)
+        .to(z, { scaleY: 1, scaleX: 1, duration: .8, ease: 'elastic.out(1, .35)' }, .51)
+        .to(br, { keyframes: [{ y: -26, x: 22, rotation: 60, duration: .3, ease: 'power2.out' }, { y: 40, x: 40, rotation: 170, opacity: 0, duration: .45, ease: 'power2.in' }] }, .44);
+    });
+    const plays = [fill, float, bar];
+    ScrollTrigger.create({ trigger: '.curve__stats', start: 'top 82%', once: true, onEnter: () => plays.forEach((f, i) => gsap.delayedCall(.7 + i * .35, f)) });
+    if (!isTouch) st.forEach((li, i) => li.addEventListener('pointerenter', plays[i]));
+    frame(0, 0);
   }
 
   /* ==========================================================================
@@ -333,6 +681,9 @@
     { L: 'f', src: `${k}-slice2`, w: 10, x: 22, y: -25, r: 30 },
     { L: 'b', src: `${k}-fruit`, w: 23, x: 27, y: 14, r: 10, blur: 2 },
     { L: 'b', src: k === 'yuzu' ? 'leaf' : `${k}-slice`, w: 11, x: -27, y: -21, r: 60, blur: 4 },
+    // deux de plus : une demi-rondelle sur la gauche, et le fruit en gros plan flou devant, en bas
+    { L: 'b', src: `${k}-slice`, w: 9.5, x: -38, y: -3, r: 35, blur: 1.2, clip: 'inset(0 50% 0 0)' },
+    { L: 'f', src: `${k}-fruit`, w: 15, x: 11, y: 37, r: -18, blur: 6, flip: true },
   ];
   function fitWords() {
     $$('.fword').forEach(el => {
@@ -441,7 +792,16 @@
       wIn(chars[b], t + .05); sIn(sets[b], t + .05);
     });
     sOut(sets[2], .93);
-    dots.forEach((d, i) => tl.fromTo(d, { '--p': 0 }, { '--p': 1, duration: .32 }, i * .33));
+    // les jauges des goûts sont de petites canettes qui se remplissent
+    const CAN_D = 'M5.2 1.2h9.6l1.5 3.1c1.5 1 2.1 1.9 2.1 3.5v24.5c0 1.9-1.4 3.3-3.2 3.3H4.8c-1.8 0-3.2-1.4-3.2-3.3V7.8c0-1.6.6-2.5 2.1-3.5z';
+    dots.forEach((d, i) => {
+      d.innerHTML = `<svg viewBox="0 0 20 36" aria-hidden="true"><defs><clipPath id="fdc${i}"><path d="${CAN_D}"/></clipPath></defs>
+        <path class="fd__in" d="${CAN_D}"/>
+        <g clip-path="url(#fdc${i})"><g class="fd__liq"><rect x="-1" y="4.4" width="22" height="32"/><path class="fd__men" d="M0 4.9Q10 6.1 20 4.9"/>
+          <circle class="fd__b" cx="6.5" cy="33" r=".9"/><circle class="fd__b" cx="12.5" cy="34" r=".7"/><circle class="fd__b" cx="9.5" cy="35" r="1"/></g></g>
+        <path class="fd__out" d="${CAN_D}"/><path class="fd__lid" d="M5.6 4.2h8.8"/></svg>`;
+      tl.fromTo(d, { '--p': 0 }, { '--p': 1, duration: .32 }, i * .33);
+    });
     tl.set({}, {}, 1);
   }
 
@@ -499,54 +859,232 @@
       t: 'Bien fait, mais pas pour moi', b: "Produit de qualité et la caféine du thé vert est plus douce. Je préfère simplement les boissons plus sucrées. Rien à redire sur le service.",
       reply: "Merci Julien pour ton retour honnête ! Le pamplemousse est le plus rond des trois, si tu veux retenter." },
   ];
-  const FIRST = 6;
-  function initReviews() {
-    const grid = $('#rvGrid'), more = $('#rvMore');
-    const ini = n => n.split(' ').map(w => w[0]).join('').replace('.', '');
-    grid.innerHTML = REVIEWS.map((v, i) => `<article class="rcard" data-f="${v.f}" data-i="${i}">
-        <div class="rcard__top"><span class="rcard__stars" aria-label="${v.r} sur 5"><b>${'★'.repeat(v.r)}</b>${'★'.repeat(5 - v.r)}</span><time>${v.date}</time></div>
-        <h4>${v.t}</h4>
-        <p>${v.b}</p>
-        ${v.reply ? `<div class="rcard__reply"><b>Réponse de Yuzu</b>${v.reply}</div>` : ''}
-        <div class="rcard__who"><i>${ini(v.name)}</i><div><b>${v.name}</b><span>${v.city} · <em>✓ Achat vérifié</em></span></div><span class="rcard__tag">${FLAVORS[v.f].name} · ${v.pack}</span></div>
-        <div class="rcard__foot">Utile ? <button class="rcard__help" type="button" data-up="${v.up}">Oui (${v.up})</button></div>
-      </article>`).join('');
-    let filter = 'all', all = false;
-    const show = () => {
-      $$('.rcard', grid).forEach(c => {
-        const i = +c.dataset.i, f = c.dataset.f;
-        c.hidden = filter === 'all' ? (!all && i >= FIRST) : f !== filter;
-      });
-      more.hidden = filter !== 'all' || all;
-      clearTimeout(show.t); show.t = setTimeout(() => ScrollTrigger.refresh(), 60);
-    };
-    $$('.rv__chip').forEach(ch => ch.addEventListener('click', () => {
-      filter = ch.dataset.rf;
-      $$('.rv__chip').forEach(c => c.classList.toggle('is-on', c === ch));
-      show();
-      gsap.fromTo($$('.rcard:not([hidden])', grid), { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: .5, stagger: .05, ease: 'power3.out' });
-    }));
-    more.addEventListener('click', () => { all = true; show(); });
-    grid.addEventListener('click', e => {
-      const b = e.target.closest('.rcard__help');
-      if (!b) return;
-      const on = b.classList.toggle('is-on');
-      b.textContent = `Oui (${+b.dataset.up + (on ? 1 : 0)})`;
-    });
-    $('.rv__write').addEventListener('click', () => toast("Démo : le formulaire d'avis se branche sur Judge.me ou Trustpilot"));
-    show();
-    gsap.from('.rv__sum, .rcard:not([hidden])', { y: 40, opacity: 0, duration: .9, ease: 'power3.out', stagger: .06, scrollTrigger: { trigger: '.rv', start: 'top 80%' } });
-  }
+  /* Canette debout (repère du modèle 3D) : étiquette de −2 à 1,82, dessus jusqu'à ~2,45 avec
+     l'inclinaison, dessous ~−2,37. Demi-hauteur visible à sa profondeur : can3d (DIST 15,5, FOV 26). */
+  const HALF_H = 15.5 * Math.tan(13 * Math.PI / 180);
+  const LAB_B = -2.0, LAB_T = 1.82, CAN_T = 2.45, CAN_B = -2.37, LAB_C = (LAB_B + LAB_T) / 2;
+  const sm01 = v => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); };
+  /* Roll : géométrie (px CSS), repères de défilement (posés par buildKeys), mise à jour à chaque image */
+  const Roll = { geo: {}, k: null, update() {}, preRender() {}, glue: () => 0 };
 
   function initProof() {
-    const num = $('#proofNum'), o = { v: 0 };
-    const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    const sec = $('#avis'), row = $('#roll'), band = $('#rollBand'), track = $('#rollTrack'), num = $('#proofNum');
+    const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    $('.rv__write').addEventListener('click', () => toast("Démo : le formulaire d'avis se branche sur Judge.me ou Trustpilot"));
+
+    // --- la bande : les avis puis le logo, deux fois (boucle sans couture). En row-reverse, le
+    //     premier avis est au bout libre de la bande.
+    const card = (v, hid) => `<article class="rv-card"${hid ? ' aria-hidden="true"' : ''}>
+        <div class="rv-card__top"><span class="rv-card__stars" aria-label="${v.r} sur 5"><b>${'★'.repeat(v.r)}</b>${'★'.repeat(5 - v.r)}</span><time>${v.date}</time></div>
+        <h4>${v.t}</h4>
+        <p>${v.b}</p>
+        <div class="rv-card__who"><b>${v.name}</b><span>${v.city} · ✓ Achat vérifié</span><em><i style="background:${FLAVORS[v.f].bg}"></i>${FLAVORS[v.f].name} · ${v.pack}</em></div>
+      </article>`;
+    const brand = '<div class="rv-brand" aria-hidden="true"><b>YUZU</b><span>ÉNERGIE ZÉRO SUCRE · 330 ML</span></div>';
+    track.innerHTML = REVIEWS.map(v => card(v, false)).join('') + brand + REVIEWS.map(v => card(v, true)).join('') + brand;
+
+    // --- compteur (au défilement) : il nourrit la pluie
+    const o = { v: 0 };
+    let rain = null;
     gsap.to(o, {
       v: 12400, ease: 'power1.out',
       scrollTrigger: { id: 'proof', trigger: '.proof__head', start: 'top 85%', end: 'top 25%', scrub: 1 },
-      onUpdate: () => { num.textContent = fmt(Math.round(o.v)); },
+      onUpdate: () => { num.textContent = fmt(Math.round(o.v)); if (rain) rain.feed(o.v); },
     });
-    initReviews();
+
+    // --- géométrie : la canette a la même taille sur tout l'écran, la bande la hauteur de l'étiquette
+    const geo = Roll.geo;
+    function layout() {
+      const W = innerWidth, H = innerHeight, M = mobile();
+      const s = M ? .46 : .72, pxu = H / (2 * HALF_H), R = s * pxu, pad = clamp(W * .04, 20, 64);
+      const lh = (LAB_T - LAB_B) * s * pxu;
+      Object.assign(geo, { W, H, M, s, pxu, R, lh, cx: pad + R + (M ? 2 : 10), top: (CAN_T - LAB_T) * s * pxu, rowH: (CAN_T - CAN_B) * s * pxu });
+      geo.x = (geo.cx - W / 2) / (W / 2);
+      row.style.setProperty('--roll-h', `${geo.rowH.toFixed(1)}px`);
+      band.style.setProperty('--lh', `${lh.toFixed(1)}px`);
+      band.style.setProperty('--filet', `${Math.max(3, lh * .0194).toFixed(1)}px`);   // filets d'encre de l'étiquette (24 px sur 1 240)
+      band.style.setProperty('--sil', `${(R * .4).toFixed(1)}px`);                      // bord de la canette, depuis le début de la bande
+      band.style.setProperty('--fs', `${M ? 12.5 : clamp(lh / 17.5, 13, 16).toFixed(1)}px`);
+      band.style.setProperty('--cw', `${Math.round(M ? 232 : lh * 1.3)}px`);
+      band.style.setProperty('--bw', `${Math.round(lh * .5)}px`);
+      sec.style.setProperty('--sum-x', `${Math.round(M ? pad : geo.cx + R + 26)}px`);
+    }
+    layout();
+    ScrollTrigger.addEventListener('refreshInit', layout);
+    const measure = () => { geo.L = track.scrollWidth / 2; };
+    ScrollTrigger.addEventListener('refresh', measure);
+    measure();
+
+    // sans WebGL : la bande est posée à plat, on la fait défiler au doigt
+    if (!can) { row.classList.add('roll--flat'); return; }
+
+    // --- la bande suit la canette ; l'étiquette tourne autour du corps à la vitesse de la bande
+    let D = 0, speed = 0, hold = false, lastLen = -1, lastOn = null, lastTr = '';
+    band.addEventListener('pointerenter', () => { hold = true; });
+    band.addEventListener('pointerleave', () => { hold = false; });
+    band.addEventListener('focus', () => { hold = true; });
+    band.addEventListener('blur', () => { hold = false; });
+    Roll.glue = y => {
+      const K = Roll.k;
+      if (!K || y < K.pJ || y > K.pR) return 0;
+      return 1 - sm01((y - K.pE) / (K.pR - K.pE));
+    };
+    Roll.update = (j, y, dt) => {
+      const K = Roll.k;
+      if (!K || !geo.L) return;
+      const rev = sm01((y - K.Sa) / (K.Sb - K.Sa));            // l'étiquette se déroule en arrivant…
+      const rw = sm01((y - K.pE) / (K.pR - K.pE));             // …et s'enroule en repartant vers la fiche produit
+      const k = j.s / geo.s, C = 2 * Math.PI * geo.R;
+      const cx = geo.W / 2 * (1 + j.x), cy = geo.H / 2 * (1 - j.y - LAB_C * j.s / HALF_H);
+      const left = cx + geo.R * .6 * k, top = cy - geo.lh * k / 2;
+      const len = y < K.pJ ? 0 : Math.max(0, (geo.W - left) / k + 30) * rev * (1 - rw);
+      const on = len > .5 && top < geo.H && top + geo.lh * k > 0;
+      if (on !== lastOn) { band.classList.toggle('is-on', on); lastOn = on; }
+      // défilement continu une fois sortie : lent, plus vite quand on défile, arrêt au survol
+      const target = reduceMotion || hold ? 0 : (geo.M ? 22 : 30) + Math.min(80, Math.abs(lenis.velocity || 0) * 2);
+      speed += (target - speed) * Math.min(1, dt * 4);
+      if (on && rev > .999 && rw < .001) D = (D + speed * dt) % (geo.L * 64);
+      const Pn = len + D, phase = D / C - Math.round(D / C);
+      if (on) {
+        const tr = `translate3d(${left.toFixed(2)}px,${top.toFixed(2)}px,0) scale(${k.toFixed(4)})`;
+        if (tr !== lastTr) { band.style.transform = tr; lastTr = tr; }
+        const lr = Math.round(len);
+        if (lr !== lastLen) { band.style.setProperty('--len', `${lr}px`); lastLen = lr; }
+        const m = ((Pn % geo.L) + geo.L) % geo.L;
+        track.style.transform = `translate3d(${(m - geo.L).toFixed(2)}px,0,0)`;
+      }
+      // hors des avis, l'étiquette revient pile de face (un nombre entier de tours)
+      can.setRoll(Pn / C - phase * (y < K.pJ ? 1 : rw));
+      if (rain) rain.update(dt, y, on && rw < .4, o.v > 12390);
+    };
+
+    // --- la pluie de mini canettes : cuites depuis le modèle 3D (3 goûts × 8 vues), dessinées en 2D
+    //     sur deux calques (derrière les chiffres du compteur, devant tout)
+    if (reduceMotion) return;
+    rain = (() => {
+      const FR = 8;
+      const mk = z => { const c = document.createElement('canvas'); c.className = 'rain'; c.style.zIndex = z; c.setAttribute('aria-hidden', 'true'); return c; };
+      const back = mk(2), front = mk(4);
+      $('#fxBack').after(back);
+      $('#fxFront').after(front);
+      const gb = back.getContext('2d'), gf = front.getContext('2d');
+      let dpr = 1, cw = 0, ch = 0;
+      const size = () => {
+        dpr = Math.min(devicePixelRatio || 1, 2); cw = innerWidth; ch = innerHeight;
+        [back, front].forEach(c => { c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr); });
+      };
+      size();
+      addEventListener('resize', size);
+      // cuisson : au plus 3 vues par image, juste avant le rendu de la canette (le coin du canvas
+      // où l'on cuit est redessiné aussitôt)
+      let sprites = null, jobs = null;
+      new IntersectionObserver(es => { if (es[0].isIntersecting && !sprites) { sprites = [[], [], []]; jobs = []; for (let f = 0; f < 3; f++) for (let i = 0; i < FR; i++) jobs.push([f, i]); } },
+        { rootMargin: '150% 0px' }).observe(sec);
+      const variant = (src, blur, dark) => {
+        const c = document.createElement('canvas');
+        c.width = src.width; c.height = src.height;
+        const g = c.getContext('2d');
+        g.filter = blur ? `blur(${blur}px)` : 'none';
+        g.drawImage(src, 0, 0);
+        g.filter = 'none';
+        if (dark) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(13,13,12,${dark})`; g.fillRect(0, 0, c.width, c.height); }
+        return c;
+      };
+      Roll.preRender = () => {
+        for (let n = 0; n < 3 && jobs && jobs.length; n++) {
+          const [f, i] = jobs.shift();
+          const mid = can.bake({ flavor: f, ry: i / FR + .03, rx: .26, w: 60, h: 128, frame: 4.9 });
+          const kb = mid.width / 60;
+          sprites[f][i] = { mid, far: variant(mid, 1.2 * kb, .5), near: variant(mid, 1.5 * kb, 0) };
+        }
+        if (jobs && !jobs.length) jobs = null;
+      };
+      const ready = () => sprites && !jobs;
+
+      const live = [], drops = [];
+      let queue = 0, last = 0, wait = 0, trickle = 2.5, dirty = false;
+      const feed = v => {
+        if (v > last) queue = Math.min(36, queue + Math.floor(v / 240) - Math.floor(last / 240));
+        last = v;
+      };
+      const R = (a, b) => a + Math.random() * (b - a);
+      function spawn(layer) {
+        const ref = geo.M ? 44 : 70, r = Math.random();
+        const L = layer || (r < .4 ? 'far' : r < .74 ? 'mid' : 'near');
+        const h0 = ref * (L === 'far' ? R(.42, .55) : L === 'mid' ? R(.62, .8) : R(1, 1.3));
+        live.push({
+          L, f: Math.floor(Math.random() * 3), h0, t: 0,
+          T: L === 'far' ? R(2.5, 3) : L === 'mid' ? R(2, 2.4) : R(1.55, 1.9),
+          x0: cw * R(.1, 1.02), y0: -h0 * 1.2 - R(0, 30), wob: R(-30, 30),
+          th0: R(0, Math.PI * 2), om: (Math.random() < .5 ? -1 : 1) * (L === 'far' ? .9 : 1.5) * R(.8, 1.6),
+          ph: Math.random(), sp: (Math.random() < .5 ? -1 : 1) * (L === 'far' ? .5 : .9) * R(.7, 1.4), in: false,
+        });
+      }
+      function splash(mo) {
+        for (let i = 0, n = 3 + Math.floor(Math.random() * 3); i < n; i++) {
+          drops.push({ x: mo.x + R(-.15, .15) * mo.r, y: mo.y, vx: R(-70, 70), vy: -R(90, 210), r: R(1.1, 2.4), t: 0, life: R(.45, .7) });
+        }
+      }
+      const bez = (a, b, c, d, u) => { const v = 1 - u; return v * v * v * a + 3 * v * v * u * b + 3 * v * u * u * c + u * u * u * d; };
+      function update(dt, y, act, done) {
+        const K = Roll.k;
+        const near = K && y > K.Sa - geo.H * 1.4 && y < K.pR;
+        if (ready() && near) {
+          wait -= dt;
+          if (queue > 0 && wait <= 0) { spawn(); queue--; wait = .07; }
+          if (done && act) { trickle -= dt; if (trickle <= 0) { spawn(Math.random() < .55 ? 'far' : 'mid'); trickle = R(2.2, 3.8); } }
+        } else if (!near) queue = 0;
+        if (!live.length && !drops.length) {
+          if (dirty) { [gb, gf].forEach(g => { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, back.width, back.height); }); dirty = false; }
+          return;
+        }
+        const mo = can.mouth(), endH = mo.r * .55, onScreen = mo.y > -20 && mo.y < ch + 20;
+        const tx = mo.x, ty = mo.y + endH * .95;                 // la mini canette s'enfonce sous l'ouverture
+        // la pluie appartient à la section : elle sort de derrière le bord de la section précédente
+        const top = K ? Math.max(-40, K.sec - y) : -40;
+        [gb, gf].forEach(g => { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, cw, ch); g.save(); g.beginPath(); g.rect(-40, top, cw + 80, ch - top + 40); g.clip(); });
+        dirty = true;
+        for (let i = live.length - 1; i >= 0; i--) {
+          const c = live[i];
+          c.t += dt;
+          const tau = Math.min(1, c.t / c.T), u = Math.pow(tau, 1.35);
+          // chute verticale au départ, attirée vers l'ouverture, elle y entre par le haut
+          const drop = Math.max(90, (ty - c.y0) * .38);
+          const x = bez(c.x0, c.x0 + c.wob, tx, tx, u), yy = bez(c.y0, c.y0 + (ty - c.y0) * .42, ty - drop, ty, u);
+          const h = c.h0 + (endH - c.h0) * sm01((tau - .45) / .55);
+          let th = c.th0 + c.om * c.t;
+          const up = Math.round(th / Math.PI) * Math.PI;
+          th += (up - th) * sm01((tau - .68) / .26);
+          if (!c.in && tau > .86) { c.in = true; if (onScreen) { can.gulp(c.L === 'near' ? 1 : .7); splash(mo); } }
+          if (tau >= 1) { live.splice(i, 1); continue; }
+          const fi = ((Math.floor((c.ph + c.sp * c.t) * FR) % FR) + FR) % FR;
+          const spr = sprites[c.f][fi][c.L], dh = h / .91, dw = dh * spr.width / spr.height;
+          const g = c.L === 'near' ? gf : gb;
+          g.save();
+          if (c.L === 'near' && tau > .7) { g.beginPath(); g.rect(-20, -20, cw + 40, mo.y + 22); g.clip(); }
+          g.translate(x, yy);
+          g.rotate(th);
+          g.drawImage(spr, -dw / 2, -dh / 2, dw, dh);
+          g.restore();
+        }
+        // gouttes de jus qui sautent de l'ouverture
+        const col = FLAVORS[theme].bg;
+        for (let i = drops.length - 1; i >= 0; i--) {
+          const d = drops[i];
+          d.t += dt;
+          if (d.t >= d.life) { drops.splice(i, 1); continue; }
+          d.vy += 900 * dt; d.x += d.vx * dt; d.y += d.vy * dt;
+          gf.globalAlpha = 1 - d.t / d.life;
+          gf.fillStyle = col;
+          gf.beginPath(); gf.arc(d.x, d.y, d.r, 0, Math.PI * 2); gf.fill();
+          gf.fillStyle = 'rgba(255,255,255,.85)';
+          gf.beginPath(); gf.arc(d.x - d.r * .3, d.y - d.r * .3, d.r * .35, 0, Math.PI * 2); gf.fill();
+        }
+        gf.globalAlpha = 1;
+        gb.restore(); gf.restore();
+      }
+      return { feed, update };
+    })();
   }
 
   /* ==========================================================================
@@ -695,6 +1233,66 @@
   }
 
   /* ==========================================================================
+     PIED DE PAGE — la canette déroule son étiquette : le pied de page est imprimé dessus.
+     L'étiquette fait plus d'un tour (un rouleau) ; pendant le dernier tour, l'alu nu apparaît
+     (uPeel) : à la fin, la canette est nue. Ordinateur : debout à gauche, la bande part vers la
+     droite. Téléphone : couchée en haut (couvercle à droite), la bande descend.
+     ========================================================================== */
+  const Foot = { geo: {}, k: null, glue: () => 0, update() {} };
+  function initFoot() {
+    const ft = $('#pied'), band = $('#ftBand'), geo = Foot.geo;
+    const set = (k, v) => band.style.setProperty(k, v);
+    function layout() {
+      const W = innerWidth, H = innerHeight, M = mobile(), pxu = H / (2 * HALF_H), pad = clamp(W * .04, 20, 64);
+      const R = M ? (W - 30) / (CAN_T - CAN_B)                      // couchée, elle tient toute la largeur
+        : Math.min(H * .158, (W - 2 * pad - 10) / (2 * Math.PI + 1.6) * .999);   // debout ; au moins un tour d'étiquette
+      const lh = (LAB_T - LAB_B) * R;
+      let cx, cy, fx, fy, fw, fh;
+      if (M) {
+        cx = W / 2 - (CAN_T + CAN_B) / 2 * R;                    // centre du modèle (corps centré)
+        cy = Math.round(clamp(H * .2, 120, 190));                // axe de la canette
+        fx = cx + LAB_C * R - lh / 2; fy = cy + R * .6; fw = lh; fh = H - 14 - fy;
+      } else {
+        cx = pad + R + 10; cy = Math.round(H * .53);              // centre de l'étiquette
+        fx = cx + R * .6; fy = cy - lh / 2; fw = W - pad - fx; fh = lh;
+      }
+      Object.assign(geo, { W, H, M, R, s: R / pxu, lh, cy, C: 2 * Math.PI * R, L: M ? fh : fw });
+      geo.x = (cx - W / 2) / (W / 2);
+      geo.top = M ? cy - R : cy - (CAN_T - LAB_C) * R;            // haut de la canette, depuis le haut de l'écran
+      ft.style.setProperty('--fth', `${H}px`);
+      set('--fx', `${fx.toFixed(1)}px`); set('--fy', `${fy.toFixed(1)}px`);
+      set('--fw', `${fw.toFixed(1)}px`); set('--fh', `${fh.toFixed(1)}px`);
+      set('--filet', `${Math.max(3, lh * .0194).toFixed(1)}px`);   // filets d'encre de l'étiquette (24 px sur 1 240)
+      set('--sil', `${can ? (R * .4).toFixed(1) : 0}px`);          // bord de la canette, depuis le début de la bande
+      set('--ffs', `${M ? 13 : clamp(lh / 28, 13, 17).toFixed(1)}px`);
+      set('--fbw', `${Math.round(lh * .4)}px`);
+      set('--fbs', `${Math.round(lh * (M ? .24 : .27))}px`);
+      band.classList.toggle('is-v', M);
+    }
+    layout();
+    ScrollTrigger.addEventListener('refreshInit', layout);
+    // sans WebGL : l'étiquette est posée à plat, déjà déroulée
+    if (!can) { ft.classList.add('is-flat'); return; }
+    ScrollTrigger.create({ id: 'foot', trigger: ft, start: 'top top', end: () => `+=${Math.round(innerHeight * .9)}`, pin: true, anticipatePin: 1 });
+    let lastLen = -1, lastOn = null, lastPeel = -1;
+    Foot.glue = y => (Foot.k && y >= Foot.k.g0 ? 1 : 0);
+    Foot.update = y => {
+      const K = Foot.k;
+      if (!K) return;
+      const t = clamp((y - K.u0) / (K.u1 - K.u0), 0, 1);
+      const len = geo.L * (t * .4 + t * t * (3 - 2 * t) * .6);    // démarre et se pose en douceur
+      const on = y >= K.u0 && len > .5;
+      if (on !== lastOn) { band.classList.toggle('is-on', on); lastOn = on; }
+      if (y < K.u0) { if (lastPeel !== 0) { can.setPeel(0); lastPeel = 0; } return; }   // l'étiquette est aux avis (Roll)
+      const lr = Math.round(len * 2) / 2;
+      if (lr !== lastLen) { set('--len', `${lr}px`); lastLen = lr; }
+      can.setRoll(len / geo.C);                                    // l'étiquette tourne à la vitesse de la bande
+      const pe = clamp((len - (geo.L - geo.C)) / geo.C, 0, 1);    // dernier tour : l'alu apparaît
+      if (pe !== lastPeel) { can.setPeel(pe); lastPeel = pe; }
+    };
+  }
+
+  /* ==========================================================================
      EN-TÊTE, barre d'achat flottante, accordéons, newsletter, reflets du verre
      ========================================================================== */
   function initChrome() {
@@ -741,7 +1339,6 @@
       e.preventDefault();
       const v = e.currentTarget.email.value.trim(), ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
       $('#newsOk').textContent = ok ? 'Merci ! Ton code −10 % arrive dans ta boîte mail.' : 'Vérifie ton adresse e-mail.';
-      $('#newsOk').style.color = ok ? '' : '#ff8a8a';
     });
 
     // verre liquide : le reflet suit la souris
@@ -779,14 +1376,36 @@
     // ouverture : canette inclinée vers nous pour voir le dessus
     const openS = M ? { y: -.04, s: .7 } : { y: -.27, s: 1.04 };
     openY = P(OPEN_AT); closeY = P(CLOSE_AT);
+    // avis : la canette suit la bande (centre de l'étiquette = centre de la bande) ; elle saute
+    // pendant qu'elle est hors de l'écran
+    const RG = Roll.geo, R0 = docTop('#roll'), cDoc = R0 + RG.top + RG.lh / 2;
+    const glued = S => ({ x: RG.x, y: 1 - 2 * (cDoc - S) / H - LAB_C * RG.s / HALF_H, s: RG.s, rx: .1, ry: 6, rz: 0 });
+    const pJ = Math.max(fl.end + H * .3, Math.min(fl.end + H * .8, R0 - H - 12));
+    const pE = cDoc - H * .35;
+    Roll.k = { pJ, pE, pR: pE + (offerTop - pE) * .72, Sa: R0 - H * .92, Sb: cDoc - H * .6, sec: docTop('#avis') };
+    // pied de page : la canette quitte la fiche produit par le haut, saute pendant qu'elle est hors de
+    // l'écran, remonte avec le pied de page et s'y arrête (épinglé) pour dérouler son étiquette
+    const FG = Foot.geo, fst = st('foot');
+    const fTop = fst ? fst.start : limit;
+    const fKey = S => {
+      const c = FG.cy + Math.max(0, fTop - S);   // centre de l'étiquette (debout) ou axe (couchée), à l'écran
+      return FG.M
+        ? { x: FG.x, y: 1 - 2 * c / H, s: FG.s, rx: 0, ry: 7, rz: -Math.PI / 2 }
+        : { x: FG.x, y: 1 - 2 * c / H - LAB_C * FG.s / HALF_H, s: FG.s, rx: .08, ry: 7, rz: 0 };
+    };
+    const enter = fTop + FG.top - H;                          // au pied de page, son haut touche le bas de l'écran
+    const goneY = 1.05 + CAN_T * off.s / HALF_H * 1.12;       // tout juste sortie par le haut
+    // elle part avec la fiche produit ; si le pied de page arrive déjà (écran haut), un peu plus vite que la page
+    const gone = Math.min(holdEnd + (goneY - off.y) * H / 2, enter - 2);
+    Foot.k = { u0: Math.max(gone, fTop - H * .45), u1: Math.max(limit, fTop + 1), g0: gone, enter };
     keys = [
       K(0, { ...hero, rx: .06, ry: 0, rz: -.1 }),
       K(pain.start, { y: -1.95, s: hero.s * .9, rx: .4, ry: .5, rz: .3 }),
       K(P(.63), { y: -1.95, s: openS.s * .9, rx: .2, ry: .55, rz: .25 }),
       K(P(.78), { ...openS, rx: .44, ry: 1, rz: -.04 }),
       K(pain.end, { ...openS, y: openS.y + .04, rx: .4, ry: 1.04, rz: -.02, lin: true }),
-      K(ins.start, { ...inS, rx: .12, ry: 1.2, rz: .04 }),
-      K(ins.end, { ...inS, rx: .1, ry: 2, rz: -.04, lin: true }),
+      K(ins.start, { ...inS, rx: .2, ry: 1.2, rz: .04 }),   // un peu plongée : on voit la surface du jus frémir
+      K(ins.end, { ...inS, rx: .17, ry: 2, rz: -.04, lin: true }),
       K(ins.end + H * .8, { x: .7, y: 1.95, s: .8, rx: .3, ry: 2.5, rz: .4 }),
       K(ins.end + H * .8, { y: -1.95, s: flS.s, rx: .3, ry: 2.5, rz: .2 }),
       K(fl.start - H * .9, { y: -1.95, s: flS.s, rx: .3, ry: 2.6, rz: .2 }),
@@ -797,12 +1416,17 @@
       K(F(.59), { ...flS, rx: .08, ry: 4, rz: -.06 }),
       K(F(.71), { ...flS, rx: .08, ry: 5, rz: -.06 }),
       K(fl.end, { ...flS, rx: .08, ry: 5, rz: -.06 }),
-      K(fl.end + H * .8, { x: -.25, y: 1.95, s: .85, rx: .3, ry: 5.5, rz: .3 }),
-      K(fl.end + H * .8, { x: off.x, y: -1.95, s: off.s, rx: .3, ry: 5.5, rz: -.2 }),
-      K(offerTop - H * .95, { x: off.x, y: -1.95, s: off.s, rx: .3, ry: 5.5, rz: -.2 }),
+      K(pJ, { x: -.25, y: 1.95, s: .85, rx: .3, ry: 5.5, rz: .3 }),
+      // avis : debout à gauche, collée à la bande (elle défile avec la page), puis elle rejoint la fiche produit
+      K(pJ, glued(pJ)),
+      K(pE, { ...glued(pE), lin: true }),
       K(offerTop, { ...off, rx: .08, ry: 6, rz: -.12 }),
       K(holdEnd, { ...off, rx: .08, ry: 6.12, rz: -.12, lin: true }),
-      K(Math.max(limit, holdEnd + 1), { ...off, y: off.y + 2 * (limit - holdEnd) / H, rx: .08, ry: 6.25, rz: -.12, lin: true }),
+      K(gone, { ...off, y: goneY, rx: .08, ry: 6.2, rz: -.12, lin: true }),
+      // pied de page (elle y saute hors de l'écran) : elle remonte avec lui, puis reste en place pendant qu'elle se déroule
+      K(gone, fKey(gone)),
+      K(fTop, { ...fKey(fTop), lin: true }),
+      K(Math.max(limit, fTop + 1), { ...fKey(fTop), lin: true }),
     ];
     for (let i = 1; i < keys.length; i++) if (keys[i].p < keys[i - 1].p) keys[i].p = keys[i - 1].p;
   }
@@ -834,19 +1458,27 @@
     spinVel = clamp(spinVel * Math.pow(.93, k) + (lenis.velocity || 0) * .0004 * k, -.5, .5);
     mSm.x += (mouse.x - mSm.x) * Math.min(1, .05 * k);
     mSm.y += (mouse.y - mSm.y) * Math.min(1, .05 * k);
+    const glue = Math.max(Roll.glue(y), Foot.glue(y)), free = 1 - glue;   // collée à sa bande (avis, pied de page) : ni flottement ni roulis
     can.setState({
       x: j.x,
-      y: j.y + intro.y + Math.sin(time * 1.3) * .012,
+      y: j.y + intro.y + Math.sin(time * 1.3) * .012 * free,
       s: j.s * intro.s,
-      rx: j.rx + mSm.y * .12,
-      ry: j.ry + intro.ry + spinVel + mSm.x * .05,
-      rz: j.rz + Math.sin(time * .9) * .025,
+      rx: j.rx + mSm.y * .12 * (1 - glue * .6),
+      ry: j.ry + intro.ry + spinVel * free + mSm.x * .05,
+      rz: j.rz + Math.sin(time * .9) * .025 * free,
     });
     if (!can.opened && y >= openY) { can.open(); popIn(); }
     else if (can.opened && y < closeY) { can.close(); popReset(); }
     const fl = ScrollTrigger.getById('flavors');
     const bubbles = y < keys[1].p * .6 || (fl && y > fl.start - innerHeight * .3 && y < fl.end) ? 1 : 0;
     can.setBubbles(bubbles);
+    // gouttes d'eau autour de la canette froide : au hero, puis à l'ouverture
+    const pn = ScrollTrigger.getById('pain'), ins = ScrollTrigger.getById('inside');
+    const wet = y < keys[1].p * .6 || (pn && ins && y > pn.start + (pn.end - pn.start) * .58 && y < ins.start + innerHeight * .2) ? 1 : 0;
+    if (can.setDrops) can.setDrops(wet);
+    Roll.update(j, y, Math.min(.05, (dtMs || 16.7) / 1000));
+    Foot.update(y);   // après Roll : au pied de page, c'est lui qui fait tourner l'étiquette
+    Roll.preRender();
     can.render(time);
     // légère parallaxe des couches de fruits
     gsap.set(fxFront, { x: mSm.x * -22, y: mSm.y * -14 });
@@ -899,9 +1531,10 @@
         { y: st('flavors').start, dur: 1.8, hold: .2 },
         { y: st('flavors').end, dur: 7.5, hold: .3 },
         { y: docTop('.proof__head') - H * .14, dur: 2.6, hold: .9 },
-        { y: docTop('.rv') - H * .1, dur: 2.2, hold: 1.4 },   // les avis
+        { y: Roll.k ? (Roll.k.Sb + Roll.k.pE) / 2 : docTop('#roll') - H * .3, dur: 2.2, hold: 1.4 },   // les avis
         { y: docTop('#offre'), dur: 3, hold: 0, fn: shopDemo, wait: true },
-        { y: lenis.limit, dur: 3.2, hold: 1.6 },
+        { y: Foot.k ? Foot.k.u0 : lenis.limit, dur: 2.6, hold: 0 },
+        { y: lenis.limit, dur: 4.4, hold: 2 },   // la canette déroule son étiquette jusqu'à l'alu nu
       ];
     }
     async function start() {
@@ -954,7 +1587,7 @@
     $('#reelBtn').addEventListener('click', start);
     return { start, stop };
   })();
-  window.SITE = window.LUMA = { lenis, reel: Reel, setTheme, cart: Cart, get can() { return can; }, debug: () => ({ spinVel, mouse: { ...mSm }, j: { ...journey(lenis.scroll) }, vel: lenis.velocity }) };
+  window.SITE = window.LUMA = { lenis, reel: Reel, setTheme, cart: Cart, roll: Roll, foot: Foot, get can() { return can; }, debug: () => ({ spinVel, mouse: { ...mSm }, j: { ...journey(lenis.scroll) }, vel: lenis.velocity }) };
 
   /* ==========================================================================
      BOOT
@@ -991,6 +1624,7 @@
     initFlavors();
     initProof();
     initOffer();
+    initFoot();
     initChrome();
     layoutSprites();
     ScrollTrigger.addEventListener('refreshInit', () => { if (can) can.resize(); });
