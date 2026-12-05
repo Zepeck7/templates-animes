@@ -175,11 +175,6 @@
   ];
   let heroTl;
   function initHero() {
-    if (window.Mouille) {   // pastilles et boutons mouillés comme la canette
-      Mouille.wet($$('.hero__tags li'));
-      Mouille.wet($$('.hero__btns .btn--glass, #stickyAdd'), { seed: 20 });
-      Mouille.wet($$('.hero__btns .btn--line'), { seed: 40, light: true });
-    }
     const sprs = HERO.map(o => sprite(Object.assign(o, { intro: true })));
     sprs.forEach(o => gsap.set(o.inner, { opacity: 0, scale: 0 }));
     heroTl = gsap.timeline({ paused: true });
@@ -230,14 +225,6 @@
     });
     const onUpd = [];
     tl.eventCallback('onUpdate', () => { const p = tl.progress(); onUpd.forEach(f => f(p)); });
-    // les mots en avant : un trait de surligneur se tire sous eux quand ils arrivent, se retire quand ils partent
-    const ems = $$('.pain__line em');
-    gsap.set(ems, { '--mk': 0 });
-    const mkIn = (i, at) => tl.to(ems[i], { '--mk': 1, duration: .045, ease: 'power2.out' }, at);
-    const mkOut = (i, at) => tl.to(ems[i], { '--mk': 0, duration: .025, ease: 'power2.in' }, at);
-    mkIn(0, .075); mkOut(0, .185);
-    mkIn(1, .305); mkOut(1, .485);
-    mkIn(2, .605);
     // l'heure en roulette : « 09 h. » tourne jusqu'à « 15 h. » quand la phrase est là (chaque chiffre est une bande)
     const hrWord = lines[0].find(sp => sp.textContent.trim() === '15');
     if (hrWord) {

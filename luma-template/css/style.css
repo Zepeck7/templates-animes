@@ -9,7 +9,7 @@
   --paper: #faf8f3;
   --bg: #ffffff;                  /* fond du site (blanc depuis le 5/12) */
   --muted: rgba(13, 13, 12, .58);  /* texte secondaire sur le fond blanc */
-  --muted-dark: rgba(243, 239, 230, .58);   /* texte secondaire sur les surfaces sombres (graphique, barre d'achat) */
+  --muted-dark: rgba(243, 239, 230, .58);   /* texte secondaire sur les surfaces sombres (barre d'achat) */
   --muted-ink: rgba(13, 13, 12, .56);
   --line-ink: rgba(13, 13, 12, .1);
   --yuzu: #e4ef3d;
@@ -45,11 +45,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 img { display: block; max-width: 100%; }
 svg { flex: none; }
 em { font-style: normal; color: inherit; }
-/* un mot mis en avant = un trait de surligneur à la couleur du goût, tiré de gauche à droite (--mk de 0 à 1) */
-.pain__line em {
-  background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 78% / calc(var(--mk, 1) * 100%) .42em;
-  -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 .06em; margin: 0 -.06em; transition: background-color .6s;
-}
 ::selection { background: var(--accent); color: var(--ink); }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
@@ -102,9 +97,6 @@ em { font-style: normal; color: inherit; }
 .btn--glass:hover { background: linear-gradient(180deg, rgba(62, 62, 57, .92), rgba(22, 22, 20, .9)); }
 .sticky-cta .btn--glass { background: linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .05)); }
 .sticky-cta .btn--glass:hover { background: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, .08)); }
-/* condensation (js/mouille.js) : les gouttes sont posées SUR le bouton, comme sur la canette froide */
-.btn.is-wet { overflow: hidden; }
-.btn canvas.wet { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; z-index: 1; }
 .btn--glass:hover::before { opacity: 1; }
 
 .btn--line { color: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 32%, transparent); }
@@ -281,8 +273,6 @@ em { font-style: normal; color: inherit; }
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
 .hero__tags svg { width: 15px; height: 15px; color: var(--accent); }
-/* condensation (js/mouille.js) : les gouttes sont posées SUR la pastille, comme sur l'étiquette de la canette */
-.hero__tags canvas.wet { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; z-index: 1; }
 /* l'heure en roulette : chaque chiffre de « 15 » est une bande qui tourne (js : initPain) */
 .odo-h { display: inline-flex; vertical-align: top; }
 .odo-h .odo { display: block; height: .98em; overflow: hidden;
@@ -340,14 +330,6 @@ em { font-style: normal; color: inherit; }
 .stat--r2 { right: var(--pad); top: 60%; text-align: right; }
 .stat--r1 p, .stat--r2 p { margin-left: auto; }
 
-/* ==========================================================================
-   4. LA COURBE
-   ========================================================================== */
-/* canettes-fusées : canvas posé sur le graphique (sprites de la vraie canette 3D) */
-/* l'heure en roulette */
-/* « Pas de pic. » / « Pas de crash. » : lettres une à une */
-/* le fil qui retient chaque lettre de « Pas de pic. » à sa ligne */
-/* les chiffres : 4 h se remplit de jus, 0 g flotte, le coup de barre rebondit sur le 0 */
 
 /* ==========================================================================
    BANDEAU
