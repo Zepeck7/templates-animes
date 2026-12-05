@@ -203,18 +203,10 @@
   /* ==========================================================================
      2. LE PROBLÈME
      ========================================================================== */
-  // fin de la section : la canette monte, la languette saute, "PSCHHHT"
+  // fin de la section : la canette monte et la languette saute
   const OPEN_AT = .8, CLOSE_AT = .74;
-  let popChars = [];
-  function popIn() {
-    gsap.fromTo(popChars, { yPercent: 70, scale: .2, rotation: () => gsap.utils.random(-35, 35), opacity: 0 },
-      { yPercent: 0, scale: 1, rotation: () => gsap.utils.random(-5, 5), opacity: 1, duration: .75, ease: 'back.out(2.6)', stagger: .03, overwrite: true });
-  }
-  function popReset() { gsap.set(popChars, { opacity: 0, overwrite: true }); }
   function initPain() {
     const lines = $$('.pain__line').map(l => splitWords(l));
-    popChars = splitChars($('.pain__pop span'));
-    gsap.set(popChars, { opacity: 0 });
     const box = $('#cubes');
     for (let i = 0; i < 13; i++) box.insertAdjacentHTML('beforeend', '<i class="cube"></i>');
     const cubes = $$('.cube');
@@ -298,7 +290,6 @@
     wIn(lines[2], .55);
     // la canette arrive par en bas et pousse la phrase vers le haut
     tl.to('.pain__line[data-line="2"]', { y: () => -vh(34), scale: .62, opacity: 0, duration: .12, ease: 'power2.in' }, .65);
-    tl.fromTo('.pain__pop', { opacity: 1, scale: 1 }, { opacity: 0, scale: 1.12, duration: .07, ease: 'power2.in' }, .93);
     tl.set({}, {}, 1);
   }
 
@@ -758,11 +749,12 @@
      7. OFFRE
      ========================================================================== */
   /* --- prix (à adapter au catalogue du client) --- */
-  const UNIT_PRICE = 2.99, SUB_OFF = .15, FREE_SHIP = 30;
-  const PACKS = [{ n: 6, price: 14.9 }, { n: 12, price: 24.9 }, { n: 24, price: 44.9 }];
+  const UNIT_PRICE = 2.99, FREE_SHIP = 30;
+  // sub : prix en abonnement (toutes les 4 semaines), arrondi comme un vrai catalogue
+  const PACKS = [{ n: 6, price: 14.9, sub: 12.9 }, { n: 12, price: 24.9, sub: 21.9 }, { n: 24, price: 44.9, sub: 38.9 }];
   const eur = v => v.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
   const sel = { pack: 1, plan: 0, qty: 1 };                       // le goût = theme
-  const unitPrice = (pack, plan) => PACKS[pack].price * (plan ? 1 - SUB_OFF : 1);
+  const unitPrice = (pack, plan) => (plan ? PACKS[pack].sub : PACKS[pack].price);
 
   function renderPdp() {
     const p = PACKS[sel.pack], now = unitPrice(sel.pack, sel.plan), was = p.n * UNIT_PRICE;
@@ -771,7 +763,8 @@
     $('#pdpSave').textContent = `−${Math.round((1 - now / was) * 100)} %`;
     $('#pdpUnit').textContent = `Soit ${eur(now / p.n)} la canette · TVA incluse`;
     $('#planOnce').textContent = eur(p.price);
-    $('#planSub').textContent = eur(p.price * (1 - SUB_OFF));
+    $('#planSub').textContent = eur(p.sub);
+    $('#planOff').textContent = `−${Math.round(p.price - p.sub)} €`;
     $('#qty').textContent = sel.qty;
     $('#buyPrice').textContent = eur(now * sel.qty);
     $('#stickyInfo').textContent = `${p.n} canettes · ${eur(now)}`;
@@ -790,7 +783,8 @@
     const now = new Date(), cut = new Date(now);
     cut.setHours(17, 0, 0, 0);
     const m = Math.round((cut - now) / 60000);
-    $('#shipTxt').textContent = m > 0 ? `expédié aujourd'hui (encore ${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')})` : 'expédié demain matin';
+    const left = m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`;
+    $('#shipTxt').textContent = m > 0 ? `expédié aujourd'hui (encore ${left})` : 'expédié demain matin';
     $('#buyBtn').addEventListener('click', e => {
       gsap.fromTo(e.currentTarget, { scale: .96 }, { scale: 1, duration: .8, ease: 'elastic.out(1, .45)' });
       Cart.add(theme, sel.pack, sel.plan, sel.qty);
@@ -813,7 +807,7 @@
         const f = FLAVORS[it.f], p = PACKS[it.pack];
         return `<li class="cart-item">
           <div class="cart-item__img" style="background:${f.bg}"><img src="img/${f.key}-slice.webp" alt=""></div>
-          <div><h4>Pack ${p.n} canettes · ${f.name}</h4><p>${it.plan ? 'Abonnement −15 % · toutes les 4 semaines' : 'Achat unique'}</p>
+          <div><h4>Pack ${p.n} canettes · ${f.name}</h4><p>${it.plan ? 'Abonnement · toutes les 4 semaines' : 'Achat unique'}</p>
             <div class="cart-item__row"><div class="qty"><button type="button" data-i="${i}" data-d="-1" aria-label="Retirer un"><svg><use href="#i-minus"/></svg></button><span>${it.qty}</span><button type="button" data-i="${i}" data-d="1" aria-label="Ajouter un"><svg><use href="#i-plus"/></svg></button></div>
             <button class="cart-item__rm" type="button" data-rm="${i}">Retirer</button></div></div>
           <span class="cart-item__price">${eur(unitPrice(it.pack, it.plan) * it.qty)}</span>
@@ -1138,8 +1132,8 @@
       ry: j.ry + intro.ry + spinVel * free + mSm.x * .05,
       rz: j.rz + Math.sin(time * .9) * .025 * free,
     });
-    if (!can.opened && y >= openY) { can.open(); popIn(); }
-    else if (can.opened && y < closeY) { can.close(); popReset(); }
+    if (!can.opened && y >= openY) can.open();
+    else if (can.opened && y < closeY) can.close();
     const fl = ScrollTrigger.getById('flavors');
     const bubbles = y < keys[1].p * .6 || (fl && y > fl.start - innerHeight * .3 && y < fl.end) ? 1 : 0;
     can.setBubbles(bubbles);
@@ -1194,7 +1188,7 @@
       const pain = st('pain'), P = q => pain.start + (pain.end - pain.start) * q;
       return [
         { y: pain.start, dur: 1.6, hold: .15 },
-        { y: P(OPEN_AT + .025), dur: 5.4, hold: .9 },   // pause sur le "pschhht"
+        { y: P(OPEN_AT + .025), dur: 5.4, hold: .9 },   // pause sur l'ouverture de la canette
         { y: pain.end, dur: 1.5, hold: .1 },
         { y: st('inside').end, dur: 6.5, hold: .7 },
         { y: st('flavors').start, dur: 1.8, hold: .2 },
