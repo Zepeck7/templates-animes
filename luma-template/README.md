@@ -25,14 +25,13 @@ Chaque section a **un seul rôle** et très peu de texte :
 
 | # | Section | Levier | L'effet « wow » |
 |---|---------|--------|-----------------|
-| 1 | Hero | Promesse en 4 mots + preuve sociale + 1 bouton | La canette 3D tombe en tournant, le mot YUZU géant se lève, les fruits jaillissent ; pastilles couvertes de condensation (le reflet suit la souris, une goutte coule parfois) |
+| 1 | Hero | Promesse en 4 mots + preuve sociale + 1 bouton | La canette 3D tombe en tournant, le mot YUZU géant se lève, les fruits jaillissent |
 | 2 | Le problème | Douleur, aversion à la perte, puis la solution qui « éclate » | 3 phrases-choc, des sucres **en 3D** qui tombent et perdent des grains à chaque impact, puis la canette **s'ouvre** : languette à anneau, opercule qui bascule, jet de gaz et de jus, gouttes d'eau soufflées autour, « PSCHHHT » géant |
 | 3 | Dedans | Transparence, chiffres concrets | **Rayons X** : l'étiquette glisse vers le bas, l'alu nu la suit, la paroi devient du verre ; jus qui frémit en surface, bulles 3D qui remontent |
-| 4 | La courbe | Contraste avant / après | Deux canettes-fusées tracent leur courbe en se vidant : Yuzu reste stable 4 h, la canette sucrée pique puis retombe en rebondissant ; titres qui réagissent à la courbe, heure en roulette |
 | — | Bandeau | Répétition des promesses | Deux bandes de mots géants croisées qui défilent et **penchent selon la vitesse de scroll** |
-| 5 | Goûts | Choix simple (3 options, pas plus) | La nouvelle couleur **monte comme un liquide sur tout l'écran** pendant que l'étiquette 3D change ; fruits du goût, jauges en forme de canette |
-| 6 | Avis | Preuve sociale massive | Le compteur fait **pleuvoir des mini canettes** dans la canette, qui **déroule son étiquette** : les avis y sont imprimés et défilent en continu (arrêt au survol) |
-| 7 | Offre | Ancrage de prix (~~35,88 €~~ 24,90 €), réversion du risque (30 jours), urgence réelle (heure limite d'expédition) | Pastilles de couleur qui changent la canette en direct, panier latéral, logos de paiement (CB, Visa, Mastercard, Apple Pay, PayPal) |
+| 4 | Goûts | Choix simple (3 options, pas plus) | La nouvelle couleur **monte comme un liquide sur tout l'écran** pendant que l'étiquette 3D change ; fruits du goût, jauges en forme de canette |
+| 5 | Avis | Preuve sociale massive | Le compteur fait **pleuvoir des mini canettes** dans la canette, qui **déroule son étiquette** : les avis y sont imprimés et défilent en continu (arrêt au survol) |
+| 6 | Offre | Ancrage de prix (~~35,88 €~~ 24,90 €), réversion du risque (30 jours), urgence réelle (heure limite d'expédition) | Pastilles de couleur qui changent la canette en direct, panier latéral, logos de paiement (CB, Visa, Mastercard, Apple Pay, PayPal) |
 | — | Pied de page | Newsletter (−10 %), liens, mentions | La canette **déroule toute son étiquette** : le pied de page est imprimé dessus, et à la fin la canette est en alu nu (sur téléphone, elle est couchée et la bande descend) |
 
 Toujours visible : une barre d'achat flottante « Pack découverte » (masquée là où elle gênerait).
