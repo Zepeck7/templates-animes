@@ -36,6 +36,10 @@ Chaque section a **un seul rôle** et très peu de texte :
 
 Toujours visible : une barre d'achat flottante « Pack découverte » (masquée là où elle gênerait).
 
+**Page boutique** (`boutique.html`) : « Acheter maintenant » et « Boutique » y mènent. Grille de produits (pack découverte 3 goûts, yuzu, pamplemousse rose, citron vert, abonnement), filtres, tri par prix, choix du format (6 / 12 / 24) sur chaque carte, ajout direct au panier. Les photos produit (`img/shop/`) sont rendues depuis la vraie canette 3D. Cliquer une photo ouvre la fiche produit de l'accueil déjà réglée (`index.html?gout=1&format=2#offre`).
+
+**Panier partagé** (`js/cart.js`) : le même panier sur l'accueil et la boutique, gardé dans le navigateur (il reste après un rechargement ou un changement de page).
+
 ---
 
 ## 3. Mode reel (pilote automatique)
@@ -75,12 +79,14 @@ Exemple : `http://127.0.0.1:4818/?reel&speed=1.4`
 | Design de l'étiquette | Fonction `drawLabel()` dans `js/can3d.js` (canvas 2048 × 1240 = tour complet de la canette, le centre = face avant) |
 | Forme de la canette | Profils `LatheGeometry` dans `js/can3d.js` (rayon, hauteur) |
 | Trajet de la canette | Tableau `keys` dans `buildKeys()` (`js/main.js`) : position, taille et rotation pour chaque moment |
-| Textes, prix | Directement dans `index.html` |
+| Textes | Directement dans `index.html` et `boutique.html` |
+| Prix, formats, abonnement | `PACKS` en haut de `js/cart.js` (partagé par toutes les pages) |
+| Produits de la boutique | Tableau `PRODUCTS` en haut de `js/shop.js` (nom, description, note, badge) |
 | Avis | Tableau `REVIEWS` dans `js/main.js` (imprimés sur la bande déroulée) |
 | Pied de page | Bloc `#pied` dans `index.html` (newsletter, liens, mentions) ; le déroulé est dans `initFoot()` (`js/main.js`) |
 | Couleurs, polices | Variables en haut de `css/style.css` (Clash Display + Satoshi, gratuites via Fontshare) |
 | Fruits / illustrations | Dossier `img/` (WebP transparents) : remplace-les par les visuels du client en gardant les noms |
-| Bouton d'achat | `#buyBtn` dans `initOffer()` : branche ton panier Shopify, Stripe Checkout ou WooCommerce |
+| Paiement | `#checkoutBtn` dans `js/cart.js` : branche Shopify, Stripe Checkout ou WooCommerce |
 | Heure limite d'expédition | `cut.setHours(17, 0, 0, 0)` dans `initOffer()` |
 
 **Régénérer les illustrations IA** : génère chaque fruit seul sur **fond noir pur** (FLUX, Midjourney, GPT Image…), puis détoure-le (fond noir → transparent) et exporte en WebP. Le fond noir permet un détourage propre et des reflets lumineux sur le fond sombre du site.
