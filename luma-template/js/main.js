@@ -1365,6 +1365,9 @@
         onToggle: st => { dark[s] = st.isActive; nav.classList.toggle('is-dark', Object.values(dark).some(Boolean)); },
       });
     });
+    // hero noir : en-tête en clair tant qu'il est au-dessus
+    const onHero = st => nav.classList.toggle('on-dark', st.isActive);
+    ScrollTrigger.create({ trigger: '#top', start: 'top bottom', end: 'bottom 70px', onToggle: onHero, onRefresh: onHero });
     // menu mobile
     const menuBtn = $('#menuBtn');
     const setMenu = on => { nav.classList.toggle('menu-open', on); menuBtn.setAttribute('aria-expanded', on); };
