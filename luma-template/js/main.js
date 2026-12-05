@@ -1218,14 +1218,17 @@
     buildKeys();
     gsap.ticker.add(frame);
 
-    await loading;
-    if (lenis.scroll > 2) { window.scrollTo(0, 0); lenis.scrollTo(0, { immediate: true, force: true }); ScrollTrigger.update(); }
     // arrivée depuis la boutique : index.html#avis, ou index.html?gout=1&format=2#offre (fiche produit déjà réglée)
+    // on saute à la section pendant que le loader couvre encore l'écran
     const gq = parseInt(params.get('gout'), 10), fq = parseInt(params.get('format'), 10);
-    if (FLAVORS[gq]) setTheme(gq, true);
     if (PACKS[fq]) { sel.pack = fq; renderPdp(); }
     const target = !params.has('reel') && location.hash.length > 1 && document.getElementById(location.hash.slice(1));
     if (target) { lenis.scrollTo(target, { immediate: true, force: true }); ScrollTrigger.update(); }
+    const tJump = performance.now();
+    await loading;
+    if (!target && lenis.scroll > 2) { window.scrollTo(0, 0); lenis.scrollTo(0, { immediate: true, force: true }); ScrollTrigger.update(); }
+    // le goût demandé, une fois que la section Goûts (scrub) a fini de rattraper le saut
+    if (FLAVORS[gq]) gsap.delayedCall(Math.max(0, 1.3 - (performance.now() - tJump) / 1000), () => setTheme(gq));
     loaderOut();
     gsap.delayedCall(.55, () => heroTl.play());
     lenis.start();
