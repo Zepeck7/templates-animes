@@ -26,7 +26,7 @@ Chaque section a **un seul rôle** et très peu de texte :
 | # | Section | Levier | L'effet « wow » |
 |---|---------|--------|-----------------|
 | 1 | Hero | Promesse en 4 mots + preuve sociale + 1 bouton | La canette 3D tombe en tournant, le mot YUZU géant se lève, les fruits jaillissent |
-| 2 | Le problème | Douleur, aversion à la perte, puis la solution qui « éclate » | 3 phrases-choc, des sucres **en 3D** qui tombent et perdent des grains à chaque impact, puis la canette **s'ouvre** : languette à anneau, opercule qui bascule, jet de gaz et de jus, gouttes d'eau soufflées autour, « PSCHHHT » géant |
+| 2 | Le problème | Douleur, aversion à la perte, puis la solution qui « éclate » | 3 phrases-choc, des sucres **en 3D** qui tombent et perdent des grains à chaque impact, puis la canette **s'ouvre** : languette à anneau, opercule qui bascule, jet de gaz et de jus, gouttes d'eau soufflées autour |
 | 3 | Dedans | Transparence, chiffres concrets | **Rayons X** : l'étiquette glisse vers le bas, l'alu nu la suit, la paroi devient du verre ; jus qui frémit en surface, bulles 3D qui remontent |
 | — | Bandeau | Répétition des promesses | Deux bandes de mots géants croisées qui défilent et **penchent selon la vitesse de scroll** |
 | 4 | Goûts | Choix simple (3 options, pas plus) | La nouvelle couleur **monte comme un liquide sur tout l'écran** pendant que l'étiquette 3D change ; fruits du goût, jauges en forme de canette |
@@ -56,7 +56,7 @@ Exemple : `http://127.0.0.1:4818/?reel&speed=1.4`
 
 1. **Setup** : écran plein (F11), luminosité à fond, téléphone sur trépied légèrement en contre-plongée, pièce sombre (le site est noir, l'écran « brille »).
 2. **Prise** : `?reel&speed=1.4`, touche **H**, tu filmes. Aucune main sur la souris.
-3. **Montage 15 à 20 s** : Hero (la canette tombe) → « PSCHHHT » (ouverture + bulles) → Rayons X → Vague de couleur jaune → rose → vert → pluie de canettes des avis → étiquette déroulée jusqu'à l'alu. Cut sur le beat à chaque moment, et ajoute un vrai bruit d'ouverture de canette au montage sur le « PSCHHHT ».
+3. **Montage 15 à 20 s** : Hero (la canette tombe) → ouverture de la canette (jet + bulles) → Rayons X → Vague de couleur jaune → rose → vert → pluie de canettes des avis → étiquette déroulée jusqu'à l'alu. Cut sur le beat à chaque moment, et ajoute un vrai bruit d'ouverture de canette au montage sur le « PSCHHHT ».
 4. **Accroche** (2 premières secondes) :
    - « Le client voulait "juste une page produit". »
    - « Ta canette tourne quand tu scrolles ? Non ? »
