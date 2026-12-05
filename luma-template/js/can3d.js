@@ -937,7 +937,9 @@ vec3 xrACES( vec3 c ) {   // même rendu que les autres métaux (l'étiquette, e
       wPh[i] = Math.random() * TAU;
     }
 
-    /* ouverture : brume de CO2, jus pulvérisé (fines gouttes + grosses gouttes), mousse */
+    /* ouverture, comme une vraie canette (pas secouée) : un filet de brume de CO2 qui se dissipe vite,
+       quelques micro-gouttes qui sautent à peine de l'ouverture, un peu de mousse pâle qui pétille */
+    const JUSE = mobile ? 14 : 20;                 // gouttes réellement utilisées (le reste du tampon reste éteint)
     const fog = particles(44, 'PUFF', fogTexture());
     fog.mat.depthTest = false;
     const NJF = mobile ? 90 : 140, NJ = NJF + (mobile ? 18 : 28);
@@ -970,36 +972,35 @@ vec3 xrACES( vec3 c ) {   // même rendu que les autres métaux (l'étiquette, e
       return vT.copy(vJ).multiplyScalar(Math.cos(k)).addScaledVector(vJ1, Math.cos(a) * Math.sin(k)).addScaledVector(vJ2, Math.sin(a) * Math.sin(k)).normalize();
     };
     function spawnFog(i, s) {
-      const d = dirIn(.22), sp = (1.2 + Math.random() * 1.9) * s;
+      const d = dirIn(.18), sp = (.35 + Math.random() * .55) * s;
       fog.P[i * 3] = vM.x + (Math.random() - .5) * .08 * s; fog.P[i * 3 + 1] = vM.y + .04 * s; fog.P[i * 3 + 2] = vM.z + (Math.random() - .5) * .08 * s;
       fog.V[i * 3] = d.x * sp; fog.V[i * 3 + 1] = d.y * sp; fog.V[i * 3 + 2] = d.z * sp;
-      fS0[i] = (.13 + Math.random() * .1); fS1[i] = (.6 + Math.random() * .6);
-      fRV[i] = (Math.random() - .5) * 1.2;
+      fS0[i] = (.05 + Math.random() * .04); fS1[i] = (.2 + Math.random() * .18);
+      fRV[i] = (Math.random() - .5) * .6;
       fog.R[i] = Math.random() * TAU;
       fog.C[i * 3] = .9; fog.C[i * 3 + 1] = .94; fog.C[i * 3 + 2] = 1;
     }
     function spawnJuice(i, s) {
-      const big = i >= NJF, d = dirIn(big ? .55 : .42), sp = (big ? 2 + Math.random() * 2.6 : 2.6 + Math.random() * 3.4) * s;
-      juice.P[i * 3] = vM.x + (Math.random() - .5) * .14 * s; juice.P[i * 3 + 1] = vM.y; juice.P[i * 3 + 2] = vM.z + (Math.random() - .5) * .14 * s;
+      const big = false, d = dirIn(.35), sp = (.7 + Math.random() * 1.1) * s;
+      juice.P[i * 3] = vM.x + (Math.random() - .5) * .08 * s; juice.P[i * 3 + 1] = vM.y; juice.P[i * 3 + 2] = vM.z + (Math.random() - .5) * .08 * s;
       juice.V[i * 3] = d.x * sp; juice.V[i * 3 + 1] = d.y * sp; juice.V[i * 3 + 2] = d.z * sp;
-      juice.S[i] = (big ? .042 + Math.random() * .036 : .015 + Math.random() * .017) * s;
+      juice.S[i] = (.006 + Math.random() * .008) * s;
       juice.B[i] = big ? 0 : .12;
-      const w = big ? .05 : .12;
+      const w = .72;
       juice.C[i * 3] = accent.r + (1 - accent.r) * w; juice.C[i * 3 + 1] = accent.g + (1 - accent.g) * w; juice.C[i * 3 + 2] = accent.b + (1 - accent.b) * w;
     }
     function burst() {
       frameVectors();
-      for (let i = 0; i < fog.n; i++) { fL[i] = -Math.pow(Math.random(), 1.5) * .22; fM[i] = .7 + Math.random() * .7; fog.S[i] = 0; fog.A[i] = 0; }
+      for (let i = 0; i < fog.n; i++) { fL[i] = -Math.pow(Math.random(), 1.5) * .12; fM[i] = .4 + Math.random() * .4; fog.S[i] = 0; fog.A[i] = 0; }
       for (let i = 0; i < NJ; i++) {
-        jL[i] = i < NJF ? -Math.pow(Math.random(), 1.6) * .18 : -(.02 + Math.random() * .22);
-        jM[i] = 1.3 + Math.random() * .8;
+        jL[i] = i < JUSE ? -Math.pow(Math.random(), 1.6) * .1 : 9;
+        jM[i] = i < JUSE ? .3 + Math.random() * .3 : 0;
         juice.S[i] = 0; juice.A[i] = 0;
       }
       foamT = 0; foamAcc = 0;
       fxOn = true;
       [fog, juice, foam].forEach(p => { p.mesh.visible = true; });
-      if (window.gsap) gsap.fromTo(jolt, { y: 0, rz: 0 }, { y: -.055, rz: .03, duration: .08, ease: 'power2.out', yoyo: true, repeat: 1 });
-      kickDrops();
+      if (window.gsap) gsap.fromTo(jolt, { y: 0, rz: 0 }, { y: -.012, rz: .006, duration: .06, ease: 'power2.out', yoyo: true, repeat: 1 });
     }
     function updateFx(dt) {
       if (!fxOn) return;
@@ -1017,7 +1018,7 @@ vec3 xrACES( vec3 c ) {   // même rendu que les autres métaux (l'étiquette, e
         fog.V[j] *= drF; fog.V[j + 1] = fog.V[j + 1] * drF + .12 * s * dt; fog.V[j + 2] *= drF;
         fog.P[j] += fog.V[j] * dt; fog.P[j + 1] += fog.V[j + 1] * dt; fog.P[j + 2] += fog.V[j + 2] * dt;
         fog.S[i] = (fS0[i] + (fS1[i] - fS0[i]) * (1 - Math.pow(1 - q, 2.4))) * s;
-        fog.A[i] = Math.min(1, q / .22) * Math.pow(1 - q, 1.3) * .3;
+        fog.A[i] = Math.min(1, q / .2) * Math.pow(1 - q, 1.6) * .14;
         fog.R[i] += fRV[i] * dt;
       }
       for (let i = 0; i < NJ; i++) {
@@ -1033,18 +1034,18 @@ vec3 xrACES( vec3 c ) {   // même rendu que les autres métaux (l'étiquette, e
       }
       // mousse : des petites bulles crèvent sur l'ouverture pendant ~2 s
       foamT += dt;
-      if (foamT < 2.2) {
-        foamAcc += dt * 34 * (1 - foamT / 2.2);
+      if (foamT < 1.4) {
+        foamAcc += dt * 14 * (1 - foamT / 1.4);
         for (let i = 0; i < foam.n && foamAcc >= 1; i++) {
           if (oL[i] < oM[i]) continue;
           foamAcc -= 1;
-          vT.set((Math.random() - .5) * .26, LID.Y + .012, ocz + (Math.random() - .35) * .34);
+          vT.set((Math.random() - .5) * .16, LID.Y + .008, ocz + (Math.random() - .35) * .2);
           spin.localToWorld(vT);
           foam.P[i * 3] = vT.x; foam.P[i * 3 + 1] = vT.y; foam.P[i * 3 + 2] = vT.z;
-          const up = (.12 + Math.random() * .35) * s;
+          const up = (.04 + Math.random() * .1) * s;
           foam.V[i * 3] = vU.x * up; foam.V[i * 3 + 1] = vU.y * up; foam.V[i * 3 + 2] = vU.z * up;
-          oS[i] = (.012 + Math.random() * .022) * s;
-          foam.C[i * 3] = accent.r; foam.C[i * 3 + 1] = accent.g; foam.C[i * 3 + 2] = accent.b;
+          oS[i] = (.006 + Math.random() * .01) * s;
+          foam.C[i * 3] = accent.r + (1 - accent.r) * .75; foam.C[i * 3 + 1] = accent.g + (1 - accent.g) * .75; foam.C[i * 3 + 2] = accent.b + (1 - accent.b) * .75;
           oL[i] = 0; oM[i] = .25 + Math.random() * .5;
         }
       }
@@ -1058,7 +1059,7 @@ vec3 xrACES( vec3 c ) {   // même rendu que les autres métaux (l'étiquette, e
         foam.A[i] = q < .85 ? Math.min(1, q / .1) * .9 : (1 - q) / .15 * .9;
       }
       fog.flush(); juice.flush(); foam.flush();
-      if (!alive && foamT > 2.2) { fxOn = false; [fog, juice, foam].forEach(p => { p.mesh.visible = false; }); }
+      if (!alive && foamT > 1.4) { fxOn = false; [fog, juice, foam].forEach(p => { p.mesh.visible = false; }); }
     }
     function clearFx() {
       fL.fill(9); fM.fill(0); jL.fill(9); jM.fill(0); oL.fill(1); oM.fill(1);
@@ -1116,8 +1117,8 @@ vec3 xrACES( vec3 c ) {   // même rendu que les autres métaux (l'étiquette, e
       opened = true;
       gsap.killTweensOf(tabPivot.rotation);
       gsap.timeline()
-        .to(tabPivot.rotation, { x: 1.15, duration: .4, ease: 'power2.out' }, 0)
-        .to(tabPivot.rotation, { x: .2, duration: .95, ease: 'power2.inOut' }, .7);
+        .to(tabPivot.rotation, { x: 1.05, duration: .32, ease: 'power1.inOut' }, 0)
+        .to(tabPivot.rotation, { x: .18, duration: .55, ease: 'power2.inOut' }, .55);
     }
     function close() {
       if (!opened) return;
