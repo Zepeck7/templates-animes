@@ -5,7 +5,7 @@ HTML / CSS / JS natif : aucun build, aucune installation.
 
 | Template | Sujet | Effets phares | Dossier |
 |---|---|---|---|
-| **Yuzu** (ex-LUMA) | Boisson pétillante | Canette 3D avec condensation, ouverture « PSCHHHT », vue rayons X du liquide, vague de couleur à chaque goût, pluie de canettes des avis, étiquette déroulée en pied de page | [`luma-template/`](luma-template/) |
+| **Yuzu** (ex-LUMA) | Boisson pétillante | Canette 3D avec condensation, ouverture de la canette, vue rayons X du liquide, vague de couleur à chaque goût, pluie de canettes des avis, étiquette déroulée en pied de page | [`luma-template/`](luma-template/) |
 
 ## Lancer en local
 
