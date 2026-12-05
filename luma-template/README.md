@@ -1,7 +1,7 @@
-# LUMA — Template « site produit » reel-ready
+# Yuzu (ex-LUMA) — Template « site produit » reel-ready
 
-Landing page fictive d'une boisson pétillante (3 goûts d'agrumes), pensée pour **vendre** et pour être **filmée**.
-La canette est en **3D temps réel** : elle tombe dans le hero, tourne au scroll, change d'étiquette comme un liquide qui monte, et suit le visiteur jusqu'au bouton d'achat.
+Boutique fictive d'une boisson pétillante (3 goûts d'agrumes), pensée pour **vendre** et pour être **filmée**.
+La canette est en **3D temps réel** : elle tombe dans le hero, tourne au scroll, change d'étiquette comme un liquide qui monte, suit le visiteur jusqu'au bouton d'achat, puis déroule son étiquette pour former le pied de page.
 
 > Projet de démonstration : marque, avis et chiffres sont inventés. Les fruits sont des **illustrations générées par IA** (FLUX), détourées puis déclinées en 3 couleurs.
 
@@ -25,16 +25,17 @@ Chaque section a **un seul rôle** et très peu de texte :
 
 | # | Section | Levier | L'effet « wow » |
 |---|---------|--------|-----------------|
-| 1 | Hero | Promesse en 4 mots + preuve sociale (★ 4,9 · 12 400 avis) + 1 bouton | La canette 3D tombe en tournant, le mot LUMA géant se lève, les fruits jaillissent |
-| 2 | Le problème | Douleur, aversion à la perte, puis la solution qui « éclate » | 3 phrases-choc, 13 sucres qui tombent du ciel, puis la canette monte et **s'ouvre** : languette qui saute, fontaine de bulles, « PSCHHHT » géant |
-| 3 | Dedans | Transparence, chiffres concrets | **Rayons X** : une ligne de scan transforme l'étiquette en verre, on voit le liquide pétiller dedans. Les fruits explosent, compteurs |
-| 4 | La courbe | Contraste avant / après | Graphique « pic + crash » contre LUMA, tracé au scroll |
+| 1 | Hero | Promesse en 4 mots + preuve sociale + 1 bouton | La canette 3D tombe en tournant, le mot YUZU géant se lève, les fruits jaillissent ; pastilles couvertes de condensation (le reflet suit la souris, une goutte coule parfois) |
+| 2 | Le problème | Douleur, aversion à la perte, puis la solution qui « éclate » | 3 phrases-choc, des sucres **en 3D** qui tombent et perdent des grains à chaque impact, puis la canette **s'ouvre** : languette à anneau, opercule qui bascule, jet de gaz et de jus, gouttes d'eau soufflées autour, « PSCHHHT » géant |
+| 3 | Dedans | Transparence, chiffres concrets | **Rayons X** : l'étiquette glisse vers le bas, l'alu nu la suit, la paroi devient du verre ; jus qui frémit en surface, bulles 3D qui remontent |
+| 4 | La courbe | Contraste avant / après | Deux canettes-fusées tracent leur courbe en se vidant : Yuzu reste stable 4 h, la canette sucrée pique puis retombe en rebondissant ; titres qui réagissent à la courbe, heure en roulette |
 | — | Bandeau | Répétition des promesses | Deux bandes de mots géants croisées qui défilent et **penchent selon la vitesse de scroll** |
-| 5 | Goûts | Choix simple (3 options, pas plus) | La nouvelle couleur **monte comme un liquide sur tout l'écran** (vague, écume, bulles) pendant que l'étiquette 3D change |
-| 6 | Avis | Preuve sociale massive | Compteur 12 400 + avis courts qui défilent selon la vitesse de scroll |
-| 7 | Offre | Ancrage de prix (~~35,88 €~~ 24,90 €), réversion du risque (30 jours), rareté (stock 87 %), urgence réelle (heure limite d'expédition) | Pastilles de couleur qui changent la canette en direct |
+| 5 | Goûts | Choix simple (3 options, pas plus) | La nouvelle couleur **monte comme un liquide sur tout l'écran** pendant que l'étiquette 3D change ; fruits du goût, jauges en forme de canette |
+| 6 | Avis | Preuve sociale massive | Le compteur fait **pleuvoir des mini canettes** dans la canette, qui **déroule son étiquette** : les avis y sont imprimés et défilent en continu (arrêt au survol) |
+| 7 | Offre | Ancrage de prix (~~35,88 €~~ 24,90 €), réversion du risque (30 jours), urgence réelle (heure limite d'expédition) | Pastilles de couleur qui changent la canette en direct, panier latéral, logos de paiement (CB, Visa, Mastercard, Apple Pay, PayPal) |
+| — | Pied de page | Newsletter (−10 %), liens, mentions | La canette **déroule toute son étiquette** : le pied de page est imprimé dessus, et à la fin la canette est en alu nu (sur téléphone, elle est couchée et la bande descend) |
 
-Toujours visible : un CTA flottant « Pack découverte −30 % » (masqué là où il gênerait).
+Toujours visible : une barre d'achat flottante « Pack découverte » (masquée là où elle gênerait).
 
 ---
 
@@ -42,11 +43,11 @@ Toujours visible : un CTA flottant « Pack découverte −30 % » (masqué là o
 
 | Touche / URL | Effet |
 |---|---|
-| **R** (ou bouton « Mode reel ») | Compte à rebours 3-2-1, l'intro de la canette se rejoue, puis défilement automatique de tout le site (≈ 50 s). À l'offre, les 3 goûts défilent tout seuls. |
+| **R** (ou bouton « Mode reel ») | Compte à rebours 3-2-1, l'intro de la canette se rejoue, puis défilement automatique de tout le site (≈ 75 s), jusqu'à l'étiquette déroulée du pied de page. À l'offre, les 3 goûts défilent tout seuls et le panier s'ouvre. |
 | **Échap** | Arrête le mode reel |
 | **H** | Masque l'interface (menu, CTA flottant, badge) |
 | `?reel` | Lance le mode reel après le chargement |
-| `?speed=1.5` | Accélère (≈ 35 s à 1.5, ≈ 27 s à 2) |
+| `?speed=1.5` | Accélère (≈ 50 s à 1.5, ≈ 25 s à 3) |
 
 Exemple : `http://127.0.0.1:4818/?reel&speed=1.4`
 
@@ -56,7 +57,7 @@ Exemple : `http://127.0.0.1:4818/?reel&speed=1.4`
 
 1. **Setup** : écran plein (F11), luminosité à fond, téléphone sur trépied légèrement en contre-plongée, pièce sombre (le site est noir, l'écran « brille »).
 2. **Prise** : `?reel&speed=1.4`, touche **H**, tu filmes. Aucune main sur la souris.
-3. **Montage 15 à 20 s** : Hero (la canette tombe) → « PSCHHHT » (ouverture + bulles) → Rayons X → Vague de couleur jaune → rose → vert. Cut sur le beat à chaque moment, et ajoute un vrai bruit d'ouverture de canette au montage sur le « PSCHHHT ».
+3. **Montage 15 à 20 s** : Hero (la canette tombe) → « PSCHHHT » (ouverture + bulles) → Rayons X → Vague de couleur jaune → rose → vert → pluie de canettes des avis → étiquette déroulée jusqu'à l'alu. Cut sur le beat à chaque moment, et ajoute un vrai bruit d'ouverture de canette au montage sur le « PSCHHHT ».
 4. **Accroche** (2 premières secondes) :
    - « Le client voulait "juste une page produit". »
    - « Ta canette tourne quand tu scrolles ? Non ? »
@@ -75,7 +76,9 @@ Exemple : `http://127.0.0.1:4818/?reel&speed=1.4`
 | Design de l'étiquette | Fonction `drawLabel()` dans `js/can3d.js` (canvas 2048 × 1240 = tour complet de la canette, le centre = face avant) |
 | Forme de la canette | Profils `LatheGeometry` dans `js/can3d.js` (rayon, hauteur) |
 | Trajet de la canette | Tableau `keys` dans `buildKeys()` (`js/main.js`) : position, taille et rotation pour chaque moment |
-| Textes, prix, avis | Directement dans `index.html` |
+| Textes, prix | Directement dans `index.html` |
+| Avis | Tableau `REVIEWS` dans `js/main.js` (imprimés sur la bande déroulée) |
+| Pied de page | Bloc `#pied` dans `index.html` (newsletter, liens, mentions) ; le déroulé est dans `initFoot()` (`js/main.js`) |
 | Couleurs, polices | Variables en haut de `css/style.css` (Clash Display + Satoshi, gratuites via Fontshare) |
 | Fruits / illustrations | Dossier `img/` (WebP transparents) : remplace-les par les visuels du client en gardant les noms |
 | Bouton d'achat | `#buyBtn` dans `initOffer()` : branche ton panier Shopify, Stripe Checkout ou WooCommerce |
@@ -91,6 +94,7 @@ Exemple : `http://127.0.0.1:4818/?reel&speed=1.4`
 - [GSAP 3.13](https://gsap.com) + ScrollTrigger, [Lenis](https://lenis.darkroom.engineering) (smooth scroll)
 - [Three.js r149](https://threejs.org) : canette procédurale (aucun modèle 3D), environnement studio généré pour les reflets du métal, transition d'étiquette par shader (vague de liquide), bulles en particules
 - Gouttes de condensation générées par code (normal map), languette animée + jet de bulles physique (gravité), rayons X par shader (verre + liquide intérieur)
+- Étiquette qui tourne autour du corps et se décolle (shader) pour les avis et le pied de page ; mini canettes de la pluie cuites depuis le modèle 3D
 - Vague plein écran entre les goûts dessinée en canvas 2D, synchronisée au scroll
 - Une seule boucle d'animation (ticker GSAP) pour tout le site, rotation de la canette sensible à la vitesse de scroll et à la souris
 - Responsive (trajet de la canette adapté au mobile), `prefers-reduced-motion` respecté pour le scroll
