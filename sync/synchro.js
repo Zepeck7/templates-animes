@@ -111,7 +111,10 @@ async function cycle() {
   // 2. ce qu'il y a sur GitHub
   const f = await git(['fetch', '-q', 'origin', BRANCH], { net: true, ok: true });
   online = !f.code;
-  if (f.code) { log(col(33, '⚠'), `GitHub injoignable (${(f.err.split('\n').pop() || '').slice(0, 120)}). Nouvel essai dans ${POLL_MS / 1000} s.`); return; }
+  if (f.code) {
+    if (!stopping) log(col(33, '⚠'), `GitHub injoignable (${(f.err.split('\n').pop() || 'pas de réponse').slice(0, 120)}). Nouvel essai dans ${POLL_MS / 1000} s.`);
+    return;
+  }
   const remote = `origin/${BRANCH}`;
   const behind = await count(`HEAD..${remote}`), ahead = await count(`${remote}..HEAD`);
 
@@ -176,14 +179,17 @@ async function tick() {
     clearTimeout(timer);
     timer = setTimeout(tick, QUIET_MS + 50);
   });
-  setInterval(tick, POLL_MS);
-  await tick();
-  if (online && !conflictShown) log(col(32, '✓'), 'À jour avec GitHub.');
-
-  process.on('SIGINT', async () => {
+  const stop = async () => {
+    if (stopping) return;
     stopping = true;
     while (running) await new Promise(r => setTimeout(r, 100));
     console.log(`\n  Synchro arrêtée. ${col(90, 'Relance-la avec  npm run synchro')}`);
     process.exit(0);
-  });
+  };
+  process.on('SIGINT', stop);
+  process.on('SIGTERM', stop);
+
+  setInterval(tick, POLL_MS);
+  await tick();
+  if (online && !conflictShown) log(col(32, '✓'), 'À jour avec GitHub.');
 })();
