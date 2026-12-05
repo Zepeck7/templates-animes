@@ -54,70 +54,33 @@ em { font-style: normal; color: inherit; }
 }
 
 /* ==========================================================================
-   BOUTONS — verre liquide, contour, plein
+   BOUTONS — aplat plein (achat) et contour, sans effet
    ========================================================================== */
 .btn {
-  position: relative; isolation: isolate;
+  position: relative;
   display: inline-flex; align-items: center; justify-content: center; gap: .6em;
   padding: 1em 1.6em; border-radius: 999px;
   font-family: var(--body); font-weight: 700; font-size: .98rem; letter-spacing: -.005em; white-space: nowrap;
-  transition: transform .5s var(--ease), background-color .4s var(--ease), box-shadow .4s var(--ease), color .4s;
+  transition: background-color .2s, color .2s, box-shadow .2s, transform .12s;
 }
-.btn:active { transform: scale(.97); }
-.btn__ico { width: 18px; height: 18px; transition: transform .45s var(--ease); }
-.btn:hover .btn__ico { transform: translateX(3px); }
+.btn:active { transform: translateY(1px); }
+.btn__ico { width: 18px; height: 18px; transition: transform .3s var(--ease); }
+.btn:hover .btn__ico { transform: translateX(2px); }
 .btn--sm { padding: .72em 1.2em; font-size: .88rem; }
 .btn--full { width: 100%; }
 
-/* Verre liquide : flou + saturation, reflet qui suit la souris, liseré lumineux.
-   Sur le fond blanc, c'est un verre fumé (encre) ; dans la barre d'achat (sombre), il reste clair. */
-.btn--glass {
-  color: #fff;
-  background: linear-gradient(180deg, rgba(40, 40, 37, .95), rgba(10, 10, 9, .93));
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  backdrop-filter: blur(18px) saturate(180%);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, .55),
-    inset 0 -1px 1px rgba(255, 255, 255, .12),
-    inset 0 0 22px rgba(255, 255, 255, .06),
-    0 14px 34px -12px rgba(0, 0, 0, .55);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, .18);
-}
-.btn--glass::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-  background: radial-gradient(140px circle at var(--mx, 30%) var(--my, -10%), rgba(255, 255, 255, .42), transparent 62%);
-  opacity: .7; transition: opacity .4s;
-}
-.btn--glass::after {
-  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
-  background: linear-gradient(140deg, rgba(255, 255, 255, .75), rgba(255, 255, 255, .1) 35%, rgba(255, 255, 255, .03) 62%, rgba(255, 255, 255, .5));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor; mask-composite: exclude;
-}
-.btn--glass:hover { background: linear-gradient(180deg, rgba(62, 62, 57, .92), rgba(22, 22, 20, .9)); }
-.sticky-cta .btn--glass { background: linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .05)); }
-.sticky-cta .btn--glass:hover { background: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, .08)); }
-.btn--glass:hover::before { opacity: 1; }
-
-.btn--line { color: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 32%, transparent); }
-.hero__btns .btn--line { background: rgba(255, 255, 255, .55); box-shadow: inset 0 0 0 1.5px rgba(13, 13, 12, .55); }
-.hero__btns .btn--line:hover { background: rgba(255, 255, 255, .8); box-shadow: inset 0 0 0 1.5px var(--ink); }
-.btn--line:hover { box-shadow: inset 0 0 0 1px currentColor; }
-
-/* Bouton d'achat : noir profond, reflet doux */
-.btn--buy {
-  color: #fff; background: var(--ink);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 18px 34px -16px rgba(13, 13, 12, .7);
-  overflow: hidden;
-}
-.btn--buy::after {
-  content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; pointer-events: none;
-  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .22), transparent);
-  transform: skewX(-18deg); transition: left .9s var(--ease);
-}
-.btn--buy:hover { background: #222220; }
-.btn--buy:hover::after { left: 130%; }
+/* Achat : encre sur les fonds clairs, couleur du goût sur les fonds noirs (hero, barre d'achat) */
+.btn--buy { color: #fff; background: var(--ink); }
+.btn--buy:hover { background: #2b2b28; }
+.hero .btn--buy, .sticky-cta .btn--buy { color: var(--ink); background: var(--accent); transition: background-color .6s, transform .12s; }
+.hero .btn--buy:hover, .sticky-cta .btn--buy:hover { background: color-mix(in srgb, var(--accent) 84%, #fff); transition-duration: .2s; }
 .btn__sep { width: 1px; height: 1.1em; background: rgba(255, 255, 255, .28); }
+
+/* Contour : trait plein, se remplit au survol */
+.btn--line { color: inherit; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.btn--line:hover { color: #fff; background: var(--ink); }
+.hero .btn--line, .ptile .btn--line { box-shadow: inset 0 0 0 1.5px var(--cream); }
+.hero .btn--line:hover, .ptile .btn--line:hover { color: var(--ink); background: var(--cream); }
 
 .stars__icons { color: var(--accent); letter-spacing: 2px; margin-right: .45em; }
 
@@ -199,13 +162,11 @@ em { font-style: normal; color: inherit; }
 .sticky-cta {
   position: fixed; left: 50%; bottom: 20px; z-index: 25;
   display: flex; align-items: center; gap: 1rem;
-  padding: 7px 7px 7px 18px; border-radius: 999px; color: #fff;
-  background: linear-gradient(180deg, rgba(40, 40, 37, .94), rgba(18, 18, 16, .94));
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(255, 255, 255, .08), 0 24px 50px -18px rgba(0, 0, 0, .7);
+  padding: 7px 7px 7px 16px; border-radius: 999px; color: #fff;
+  background: var(--ink); box-shadow: 0 6px 20px rgba(0, 0, 0, .22);
   white-space: nowrap;
 }
-.sticky-cta__dot { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); box-shadow: inset 0 -6px 10px rgba(0, 0, 0, .18), inset 0 2px 3px rgba(255, 255, 255, .6); transition: background-color .6s; }
-.sticky-cta { box-shadow: inset 0 1px 1px rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(255, 255, 255, .08), 0 24px 50px -18px rgba(0, 0, 0, .45); }
+.sticky-cta__dot { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); transition: background-color .6s; }
 .sticky-cta__txt { display: flex; flex-direction: column; line-height: 1.2; font-size: .8rem; color: rgba(255, 255, 255, .62); }
 .sticky-cta__txt b { color: #fff; font-size: .9rem; }
 
@@ -264,13 +225,9 @@ em { font-style: normal; color: inherit; }
 .hero__from { font-size: .8rem; color: var(--muted); }
 .hero__tags { position: absolute; top: calc(var(--head-h) + 22px); right: var(--pad); display: flex; gap: .5rem; list-style: none; }
 .hero__tags li {
-  position: relative; overflow: hidden; isolation: isolate;
-  display: flex; align-items: center; gap: .5rem; padding: .52rem 1rem .5rem .78rem; border-radius: 999px;
-  font-family: var(--display); font-weight: 600; font-size: .84rem; letter-spacing: .012em; word-spacing: .1em; color: rgba(243, 239, 230, .94);
-  /* surface froide : un peu de métal brossé sous la buée (verre fumé sur le fond blanc) */
-  background: linear-gradient(180deg, rgba(52, 52, 48, .9), rgba(20, 20, 18, .88) 55%, rgba(34, 34, 31, .9));
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13), inset 0 1px 0 rgba(255, 255, 255, .16), 0 8px 20px -10px rgba(0, 0, 0, .45);
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  display: flex; align-items: center; gap: .45rem; padding: .45rem .9rem .45rem .7rem; border-radius: 999px;
+  font-weight: 600; font-size: .82rem; color: rgba(243, 239, 230, .86);
+  box-shadow: inset 0 0 0 1px rgba(243, 239, 230, .2);
 }
 .hero__tags svg { width: 15px; height: 15px; color: var(--accent); }
 /* l'heure en roulette : chaque chiffre de « 15 » est une bande qui tourne (js : initPain) */
@@ -722,8 +679,7 @@ em { font-style: normal; color: inherit; }
 .toast {
   position: fixed; left: 50%; bottom: 28px; z-index: 99; transform: translate(-50%, 140%); opacity: 0;
   padding: .8rem 1.2rem; border-radius: 999px; color: #fff; font-size: .9rem; font-weight: 500;
-  background: rgba(22, 22, 20, .72); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 20px 40px -16px rgba(0, 0, 0, .6);
+  background: var(--ink); box-shadow: 0 6px 20px rgba(0, 0, 0, .2);
   transition: transform .6s var(--ease), opacity .4s; pointer-events: none; white-space: nowrap;
 }
 .toast.is-on { transform: translate(-50%, 0); opacity: 1; }
@@ -806,10 +762,6 @@ em { font-style: normal; color: inherit; }
 .hero .hero__rating b { color: var(--cream); }
 .hero .hero__rating .stars__icons { color: var(--accent); }
 .hero .hero__sub { color: rgba(243, 239, 230, .78); }
-.hero .btn--glass { color: #fff; background: linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .05)); }
-.hero .btn--glass:hover { background: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, .08)); }
-.hero .hero__btns .btn--line { background: rgba(255, 255, 255, .04); box-shadow: inset 0 0 0 1.5px rgba(243, 239, 230, .45); }
-.hero .hero__btns .btn--line:hover { background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1.5px var(--cream); }
 /* 2e section (« Ton café te lâche… ») noire aussi : le passage au blanc se fait à « Ce qu'il y a dedans » */
 .pain { background: var(--ink); color: var(--cream); }
 .pain .pain__line em { color: var(--accent); background: none; }

@@ -928,15 +928,6 @@
       const v = e.currentTarget.email.value.trim(), ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
       $('#newsOk').textContent = ok ? 'Merci ! Ton code −10 % arrive dans ta boîte mail.' : 'Vérifie ton adresse e-mail.';
     });
-
-    // verre liquide : le reflet suit la souris
-    if (!isTouch) {
-      $$('.btn--glass').forEach(b => b.addEventListener('pointermove', e => {
-        const r = b.getBoundingClientRect();
-        b.style.setProperty('--mx', `${((e.clientX - r.left) / r.width * 100).toFixed(1)}%`);
-        b.style.setProperty('--my', `${((e.clientY - r.top) / r.height * 100).toFixed(1)}%`);
-      }));
-    }
   }
 
   /* ==========================================================================
