@@ -203,10 +203,18 @@
   /* ==========================================================================
      2. LE PROBLÈME
      ========================================================================== */
-  // fin de la section : la canette monte et la languette saute
+  // fin de la section : la canette monte, la languette saute, "PSCHHHT"
   const OPEN_AT = .8, CLOSE_AT = .74;
+  let popChars = [];
+  function popIn() {
+    gsap.fromTo(popChars, { yPercent: 70, scale: .2, rotation: () => gsap.utils.random(-35, 35), opacity: 0 },
+      { yPercent: 0, scale: 1, rotation: () => gsap.utils.random(-5, 5), opacity: 1, duration: .75, ease: 'back.out(2.6)', stagger: .03, overwrite: true });
+  }
+  function popReset() { gsap.set(popChars, { opacity: 0, overwrite: true }); }
   function initPain() {
     const lines = $$('.pain__line').map(l => splitWords(l));
+    popChars = splitChars($('.pain__pop span'));
+    gsap.set(popChars, { opacity: 0 });
     const box = $('#cubes');
     for (let i = 0; i < 13; i++) box.insertAdjacentHTML('beforeend', '<i class="cube"></i>');
     const cubes = $$('.cube');
@@ -290,6 +298,7 @@
     wIn(lines[2], .55);
     // la canette arrive par en bas et pousse la phrase vers le haut
     tl.to('.pain__line[data-line="2"]', { y: () => -vh(34), scale: .62, opacity: 0, duration: .12, ease: 'power2.in' }, .65);
+    tl.fromTo('.pain__pop', { opacity: 1, scale: 1 }, { opacity: 0, scale: 1.12, duration: .07, ease: 'power2.in' }, .93);
     tl.set({}, {}, 1);
   }
 
@@ -1132,8 +1141,8 @@
       ry: j.ry + intro.ry + spinVel * free + mSm.x * .05,
       rz: j.rz + Math.sin(time * .9) * .025 * free,
     });
-    if (!can.opened && y >= openY) can.open();
-    else if (can.opened && y < closeY) can.close();
+    if (!can.opened && y >= openY) { can.open(); popIn(); }
+    else if (can.opened && y < closeY) { can.close(); popReset(); }
     const fl = ScrollTrigger.getById('flavors');
     const bubbles = y < keys[1].p * .6 || (fl && y > fl.start - innerHeight * .3 && y < fl.end) ? 1 : 0;
     can.setBubbles(bubbles);
@@ -1188,7 +1197,7 @@
       const pain = st('pain'), P = q => pain.start + (pain.end - pain.start) * q;
       return [
         { y: pain.start, dur: 1.6, hold: .15 },
-        { y: P(OPEN_AT + .025), dur: 5.4, hold: .9 },   // pause sur l'ouverture de la canette
+        { y: P(OPEN_AT + .025), dur: 5.4, hold: .9 },   // pause sur le "pschhht"
         { y: pain.end, dur: 1.5, hold: .1 },
         { y: st('inside').end, dur: 6.5, hold: .7 },
         { y: st('flavors').start, dur: 1.8, hold: .2 },
