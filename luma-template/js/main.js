@@ -757,11 +757,8 @@
   /* ==========================================================================
      7. OFFRE
      ========================================================================== */
-  /* --- prix (à adapter au catalogue du client) --- */
-  const UNIT_PRICE = 2.99, FREE_SHIP = 30;
-  // sub : prix en abonnement (toutes les 4 semaines), arrondi comme un vrai catalogue
-  const PACKS = [{ n: 6, price: 14.9, sub: 12.9 }, { n: 12, price: 24.9, sub: 21.9 }, { n: 24, price: 44.9, sub: 38.9 }];
-  const eur = v => v.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
+  /* --- prix et panier : js/cart.js (partagés avec la page boutique) --- */
+  const { UNIT_PRICE, PACKS, eur, unitPrice } = YuzuShop;
   const sel = { pack: 1, plan: 0, qty: 1 };                       // le goût = theme
   const unitPrice = (pack, plan) => (plan ? PACKS[pack].sub : PACKS[pack].price);
 
@@ -803,95 +800,13 @@
   }
 
   /* ==========================================================================
-     PANIER — tiroir latéral (démo : branche le bouton de paiement sur Shopify / Stripe)
+     PANIER — tiroir latéral, gardé d'une page à l'autre (js/cart.js)
      ========================================================================== */
-  const Cart = (() => {
-    const items = [];
-    const el = $('#cart'), list = $('#cartItems'), btn = $('#cartBtn'), count = $('#cartCount');
-    let isOpen = false;
-    const total = () => items.reduce((s, it) => s + unitPrice(it.pack, it.plan) * it.qty, 0);
-    const n = () => items.reduce((s, it) => s + it.qty, 0);
-    function render() {
-      list.innerHTML = items.map((it, i) => {
-        const f = FLAVORS[it.f], p = PACKS[it.pack];
-        return `<li class="cart-item">
-          <div class="cart-item__img" style="background:${f.bg}"><img src="img/${f.key}-slice.webp" alt=""></div>
-          <div><h4>Pack ${p.n} canettes · ${f.name}</h4><p>${it.plan ? 'Abonnement · toutes les 4 semaines' : 'Achat unique'}</p>
-            <div class="cart-item__row"><div class="qty"><button type="button" data-i="${i}" data-d="-1" aria-label="Retirer un"><svg><use href="#i-minus"/></svg></button><span>${it.qty}</span><button type="button" data-i="${i}" data-d="1" aria-label="Ajouter un"><svg><use href="#i-plus"/></svg></button></div>
-            <button class="cart-item__rm" type="button" data-rm="${i}">Retirer</button></div></div>
-          <span class="cart-item__price">${eur(unitPrice(it.pack, it.plan) * it.qty)}</span>
-        </li>`;
-      }).join('');
-      const t = total(), left = FREE_SHIP - t;
-      $('#cartTotal').textContent = eur(t);
-      $('#cartN').textContent = `(${n()})`;
-      $('#shipMsg').innerHTML = left > 0 ? `Plus que <b>${eur(left)}</b> pour la livraison offerte` : '<svg><use href="#i-check"/></svg><b>Livraison offerte débloquée</b>';
-      $('#shipBar').style.width = `${Math.min(100, t / FREE_SHIP * 100)}%`;
-      el.classList.toggle('is-free', left <= 0);
-      el.classList.toggle('is-empty', !items.length);
-      // suggestions : les goûts pas encore dans le panier, en pack de 6
-      const inCart = new Set(items.map(it => it.f));
-      const sug = FLAVORS.map((f, i) => i).filter(i => !inCart.has(i)).slice(0, items.length ? 2 : 3);
-      $('#cartUpsell').innerHTML = sug.length ? `<h5>${items.length ? 'Complète ton panier' : 'Nos packs de 6'}</h5><div class="ups">${sug.map(i => {
-        const f = FLAVORS[i];
-        return `<div class="ups__item"><div class="ups__img" style="background:${f.bg}"><img src="img/${f.key}-slice.webp" alt=""></div>
-          <div><b>Pack 6 · ${f.name}</b><span>${eur(PACKS[0].price)}</span></div>
-          <button class="ups__add" type="button" data-add="${i}"><svg><use href="#i-plus"/></svg>Ajouter</button></div>`;
-      }).join('')}</div>` : '';
-      count.textContent = n();
-      btn.classList.toggle('has-items', items.length > 0);
-    }
-    function add(f, pack, plan, qty) {
-      const found = items.find(it => it.f === f && it.pack === pack && it.plan === plan);
-      if (found) found.qty = Math.min(20, found.qty + qty); else items.push({ f, pack, plan, qty });
-      render();
-      gsap.fromTo(count, { scale: 1.6 }, { scale: 1, duration: .7, ease: 'elastic.out(1, .4)', clearProps: 'scale' });
-    }
-    function open() {
-      if (isOpen) return;
-      isOpen = true;
-      el.classList.add('is-open');
-      el.setAttribute('aria-hidden', 'false');
-      if (!root.classList.contains('is-reel')) lenis.stop();
-      if (items.length) gsap.fromTo('.cart-item', { x: 40, opacity: 0 }, { x: 0, opacity: 1, duration: .7, ease: 'expo.out', stagger: .06, delay: .25 });
-    }
-    function close() {
-      if (!isOpen) return;
-      isOpen = false;
-      el.classList.remove('is-open');
-      el.setAttribute('aria-hidden', 'true');
-      if (!root.classList.contains('is-reel')) lenis.start();
-    }
-    $('#cartUpsell').addEventListener('click', e => {
-      const b = e.target.closest('[data-add]');
-      if (!b) return;
-      add(+b.dataset.add, 0, 0, 1);
-      gsap.fromTo('.cart-item:last-child', { x: 40, opacity: 0 }, { x: 0, opacity: 1, duration: .7, ease: 'expo.out' });
-    });
-    list.addEventListener('click', e => {
-      const b = e.target.closest('button');
-      if (!b) return;
-      if (b.dataset.rm != null) items.splice(+b.dataset.rm, 1);
-      else if (b.dataset.d) { const it = items[+b.dataset.i]; it.qty += +b.dataset.d; if (it.qty < 1) items.splice(+b.dataset.i, 1); }
-      render();
-    });
-    $$('[data-close]', el).forEach(b => b.addEventListener('click', close));
-    btn.addEventListener('click', () => (isOpen ? close() : open()));
-    addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-    $('#checkoutBtn').addEventListener('click', e => {
-      const b = e.currentTarget;
-      if (b.classList.contains('is-loading') || !items.length) return;
-      b.classList.add('is-loading');
-      $('.btn__lbl', b).textContent = 'Redirection vers le paiement…';
-      setTimeout(() => {
-        b.classList.remove('is-loading');
-        $('.btn__lbl', b).textContent = 'Paiement sécurisé';
-        toast('Démo : le paiement se branche sur Shopify ou Stripe');
-      }, 1500);
-    });
-    render();
-    return { add, open, close, get isOpen() { return isOpen; }, clear: () => { items.length = 0; render(); } };
-  })();
+  const Cart = YuzuShop.createCart({
+    onOpen: () => { if (!root.classList.contains('is-reel')) lenis.stop(); },
+    onClose: () => { if (!root.classList.contains('is-reel')) lenis.start(); },
+    toast: m => toast(m),
+  });
 
   let toastT = 0;
   function toast(msg) {
