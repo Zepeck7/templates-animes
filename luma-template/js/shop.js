@@ -37,7 +37,7 @@
         ${p.badge ? `<span class="pcard__badge">${p.badge}</span>` : ''}
         ${p.plan ? `<span class="pcard__badge pcard__badge--alt">−${Math.round(PACKS[s.pack].price - PACKS[s.pack].sub)} €</span>` : ''}
         ${single ? `<img class="pcard__fruit" src="img/${f.key}-slice.webp" alt="" loading="lazy">` : ''}
-        <img class="pcard__img" src="${f.img}" alt="${single ? `Canette Yuzu ${f.name}, 330 ml` : 'Canettes Yuzu : pamplemousse rose, yuzu et citron vert'}" loading="lazy">
+        <img class="pcard__img" src="${f.img}" alt="${single ? `Canette ${f.name}, 330 ml` : 'Canettes Yuzu : pamplemousse rose, yuzu et citron vert'}" loading="lazy">
       </a>`;
   }
   function card(p) {
