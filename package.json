@@ -1,0 +1,12 @@
+{
+  "name": "templates-animes",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Templates de sites ultra animés pour filmer des reels",
+  "scripts": {
+    "synchro": "node sync/synchro.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

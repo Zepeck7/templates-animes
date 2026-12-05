@@ -1,0 +1,6 @@
+# mêmes fins de ligne pour tout le monde (Windows / Mac), sinon la synchro croit que tout a changé
+* text=auto
+*.webp binary
+*.jpg binary
+*.png binary
+*.mp4 binary
