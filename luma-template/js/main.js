@@ -877,7 +877,7 @@
   }
 
   /* ==========================================================================
-     EN-TÊTE, barre d'achat flottante, accordéons, newsletter, reflets du verre
+     EN-TÊTE, barre d'achat flottante, accordéons, newsletter
      ========================================================================== */
   function initChrome() {
     const nav = $('#nav'), cta = $('#stickyCta');
