@@ -2,9 +2,11 @@
 .env
 .env.*
 
-# fichiers de travail (sources IA, réglages locaux)
+# fichiers de travail (sources IA, réglages locaux, dossier du projet, outils)
 ai-work/
 .claude/
+PROJET.md
+outils/
 
 # pas encore publié (reste sur le PC)
 oree-template/
